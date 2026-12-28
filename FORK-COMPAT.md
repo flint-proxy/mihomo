@@ -118,6 +118,13 @@ Picked with their authors, each commit names its pull request:
   Vision no longer switches to direct copy in the middle of an inner TLS
   record. Here the padding is also zeroed: it could carry old data of the
   buffer pool to the server.
+- MetaCubeX/mihomo#3696, the reader: XTLS Vision no longer takes the first raw
+  byte after the switch to direct copy for a TLS alert when it is `0x15`. When
+  a server switched inside an inner TLS record, as Xray-core before 26.12.22
+  does, and the raw bytes arrived together with the last outer record, one such
+  switch in 256 broke the connection. The writer of that pull request is not
+  needed: with and without `testseed` the raw stream here starts on a record
+  boundary.
 - MetaCubeX/mihomo#3687: a MASQUE (WARP) tunnel that reconnects no longer loses
   its first packet to the reader of the closed tunnel, which also stayed behind
   (with a regression test). Here the one reader also survives an error of the
