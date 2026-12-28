@@ -136,6 +136,7 @@ func (vc *Conn) ReadBuffer(buffer *buf.Buffer) error {
 			vc.readRemainingPadding = int(binary.BigEndian.Uint16(header[3:]))
 			vc.readRemainingContent = int(binary.BigEndian.Uint16(header[1:]))
 			vc.readLastCommand = header[0]
+			vc.guardDirectRead()
 			log.Debugln("XTLS Vision read padding: command=%d, payloadLen=%d, paddingLen=%d",
 				vc.readLastCommand, vc.readRemainingContent, vc.readRemainingPadding)
 			return vc.ReadBuffer(buffer)
