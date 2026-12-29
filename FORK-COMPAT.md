@@ -140,6 +140,8 @@ Picked with their authors, each commit names its pull request:
   TUIC dials do not wait for them (with a test on real sessions). An app that
   opens the TUN itself, as on Android, has no such monitor and has to call
   `tunnel.ResetOutboundSessions`.
+- MetaCubeX/mihomo#3703: `url-test` no longer picks a dead first node while no
+  alive one has a measured delay for the test URL of the group.
 
 ## Tests
 
