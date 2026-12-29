@@ -15,6 +15,27 @@ env:
   XRAY_VERSION: v26.12.22
 
 jobs:
+  # what the TUN listener does to the options of Windows interfaces
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Test
+        env:
+          TEST_WEAK_HOST_SEND: 1
+        run: go test -tags with_gvisor -count=1 -v ./listener/sing_tun
+      - name: Test on 32 bits
+        env:
+          TEST_WEAK_HOST_SEND: 1
+          GOARCH: 386
+        run: go test -tags with_gvisor -count=1 -v ./listener/sing_tun
+
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 40

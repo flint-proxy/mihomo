@@ -163,28 +163,27 @@ func TestICMPLoopbackGuardBlocksSameSourceIPv4PingPong(t *testing.T) {
 	}
 }
 
-func TestICMPLoopbackGuardForgetsOnWriteError(t *testing.T) {
-	now := time.Unix(3000, 0)
-	guard := newICMPLoopbackGuard(nil)
-	guard.nowFn = func() time.Time { return now }
-
+func TestICMPLoopbackGuardKeepsEntryOnWriteError(t *testing.T) {
 	src := netip.MustParseAddr("198.18.0.1")
 	dst := netip.MustParseAddr("1.1.1.1")
 	payload := []byte("err-case")
 
-	inner := &fakeDirectRouteDestination{err: errors.New("send failed")}
-	dest := &icmpLoopbackDestination{inner: inner, guard: guard}
-
+	inner := &fakeDirectRouteDestination{}
+	dest := &icmpLoopbackDestination{inner: inner, guard: newICMPLoopbackGuard(nil)}
+	if err := dest.WritePacket(makeIPv4EchoPacket(src, dst, 42, 1, payload)); err != nil {
+		t.Fatal(err)
+	}
+	inner.err = errors.New("send failed")
 	if err := dest.WritePacket(makeIPv4EchoPacket(src, dst, 42, 1, payload)); err == nil {
 		t.Fatal("expected write error")
 	}
-
 	inner.err = nil
+	// The first request comes back.
 	if err := dest.WritePacket(makeIPv4EchoPacket(src, dst, ^uint16(42), 1, payload)); err != nil {
-		t.Fatalf("unexpected error: %v", err)
+		t.Fatal(err)
 	}
 	if inner.written != 1 {
-		t.Fatalf("failed write should not have registered loopback entry, got written=%d", inner.written)
+		t.Fatalf("the returned request was forwarded, written=%d", inner.written)
 	}
 }
 
@@ -224,7 +223,7 @@ func TestICMPLoopbackGuardBoundsAndNonEchoPassthrough(t *testing.T) {
 			seq:         uint16(i),
 			payloadHash: uint64(i),
 		}
-		if _, isLoop, _ := guard.checkAndRecord(meta); isLoop {
+		if isLoop, _ := guard.checkAndRecord(meta); isLoop {
 			t.Fatalf("unexpected loopback at seq=%d", i)
 		}
 		now = now.Add(time.Millisecond)

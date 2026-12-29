@@ -2,5 +2,8 @@
 
 package sing_tun
 
-func checkPlatformInterfaceOptions(tunName string, interfaceName string, interfaceIndex int) {
+import "time"
+
+func checkPlatformInterfaceOptions(tunName string, interfaceName string, interfaceIndex int) time.Duration {
+	return 0
 }

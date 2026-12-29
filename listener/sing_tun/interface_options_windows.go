@@ -3,6 +3,7 @@
 package sing_tun
 
 import (
+	"errors"
 	"net"
 	"sync"
 	"syscall"
@@ -27,7 +28,8 @@ import (
 // WeakHostSend on the outbound/TUN interfaces can be safely disabled so
 // interface binding works as intended, without touching unrelated interfaces
 // such as Teredo or virtual switches. Forwarding may be required by Mobile
-// Hotspot, ICS, or WSL mirrored networking, so we only warn once about it.
+// Hotspot, ICS, or WSL mirrored networking, so we only warn about it, once each
+// time it is enabled.
 
 const (
 	weakHostBurstWindow   = 10 * time.Second
@@ -69,13 +71,17 @@ func interfaceOptionNow() time.Time {
 	return time.Now()
 }
 
-func checkPlatformInterfaceOptions(tunName string, interfaceName string, interfaceIndex int) {
+// checkPlatformInterfaceOptions returns how long to wait before weak host send,
+// left enabled for now, may be disabled again, or zero.
+func checkPlatformInterfaceOptions(tunName string, interfaceName string, interfaceIndex int) (retry time.Duration) {
 	checkPlatformMu.Lock()
 	defer checkPlatformMu.Unlock()
 	if interfaceName != "" && interfaceName != tunName {
 		if interfaceIndex <= 0 {
 			if netInterface, err := net.InterfaceByName(interfaceName); err == nil {
 				interfaceIndex = netInterface.Index
+			} else {
+				retry = weakHostErrorCooldown
 			}
 		}
 	} else {
@@ -86,66 +92,95 @@ func checkPlatformInterfaceOptions(tunName string, interfaceName string, interfa
 	if tunName != "" {
 		if tunInterface, err := net.InterfaceByName(tunName); err == nil {
 			tunIndex = tunInterface.Index
+		} else {
+			retry = weakHostErrorCooldown
 		}
 	}
 
 	if interfaceIndex <= 0 && tunIndex <= 0 {
-		return
+		return retry
 	}
 
 	for _, family := range []uint16{windows.AF_INET, windows.AF_INET6} {
 		if interfaceIndex > 0 {
 			row, err := getIPInterfaceRow(family, uint32(interfaceIndex))
 			if err == nil {
-				handleWeakHostSend(row, "outbound", interfaceName)
+				retry = sooner(retry, handleWeakHostSend(row, "outbound", interfaceName))
 				key := interfaceOptionKey{index: row.InterfaceIndex, family: family}
-				if row.ForwardingEnabled != 0 && markForwardingWarned(key) {
+				if row.ForwardingEnabled == 0 {
+					clearForwardingWarned(key)
+				} else if markForwardingWarned(key) {
 					log.Warnln("[TUN] %s forwarding is enabled on outbound interface %q (index %d). "+
 						"Windows ignores interface binding in this state and routes the core's own connections back into the TUN, "+
 						"which can break TUN connectivity. Disable forwarding on that interface, exclude the affected destinations with "+
 						"`tun.route-exclude-address`, or share the TUN interface instead. See https://github.com/MetaCubeX/mihomo/issues/3186",
 						interfaceFamilyName(family), interfaceName, interfaceIndex)
 				}
+			} else {
+				retry = sooner(retry, readErrorRetry(err))
 			}
 		}
 
 		if tunIndex > 0 && tunIndex != interfaceIndex {
 			row, err := getIPInterfaceRow(family, uint32(tunIndex))
 			if err == nil {
-				handleWeakHostSend(row, "tun", tunName)
+				retry = sooner(retry, handleWeakHostSend(row, "tun", tunName))
+			} else {
+				retry = sooner(retry, readErrorRetry(err))
 			}
 		}
 	}
+	return retry
 }
 
-func handleWeakHostSend(row windows.MibIpInterfaceRow, role string, name string) {
+// readErrorRetry returns when to read the options again after err. An interface
+// without the address family, or one that is gone, has none to read.
+func readErrorRetry(err error) time.Duration {
+	if errors.Is(err, windows.ERROR_NOT_FOUND) || errors.Is(err, windows.ERROR_FILE_NOT_FOUND) {
+		return 0
+	}
+	return weakHostErrorCooldown
+}
+
+// sooner returns the shorter of two waits, where zero is none.
+func sooner(a, b time.Duration) time.Duration {
+	if a == 0 || b == 0 {
+		return max(a, b)
+	}
+	return min(a, b)
+}
+
+// handleWeakHostSend returns how long weak host send stays enabled before the
+// next attempt, or zero when it is disabled.
+func handleWeakHostSend(row windows.MibIpInterfaceRow, role string, name string) time.Duration {
 	if row.WeakHostSend == 0 {
-		return
+		return 0
 	}
 	key := interfaceOptionKey{index: row.InterfaceIndex, family: row.Family}
-	if !allowWeakHostDisable(key) {
-		return
+	if wait := weakHostDisableWait(key); wait > 0 {
+		return wait
 	}
 	err := disableWeakHostSend(row)
 	recordWeakHostDisableResult(key, err)
 	if err != nil {
 		log.Warnln("[TUN] failed to disable %s weak host send on %s interface %q (index %d): %s",
 			interfaceFamilyName(row.Family), role, name, row.InterfaceIndex, err)
-		return
+		return weakHostErrorCooldown
 	}
 	log.Infoln("[TUN] disabled %s weak host send on %s interface %q (index %d), as Windows otherwise ignores interface binding",
 		interfaceFamilyName(row.Family), role, name, row.InterfaceIndex)
+	return 0
 }
 
-func allowWeakHostDisable(key interfaceOptionKey) bool {
+// weakHostDisableWait returns how long the rate limit still holds, or zero.
+func weakHostDisableWait(key interfaceOptionKey) time.Duration {
 	interfaceOptionState.Lock()
 	defer interfaceOptionState.Unlock()
-	now := interfaceOptionNow()
 	st, ok := interfaceOptionState.weakHostRetry[key]
 	if !ok {
-		return true
+		return 0
 	}
-	return !now.Before(st.nextAllowed)
+	return max(0, st.nextAllowed.Sub(interfaceOptionNow()))
 }
 
 func recordWeakHostDisableResult(key interfaceOptionKey, err error) {
@@ -189,12 +224,42 @@ func markForwardingWarned(key interfaceOptionKey) bool {
 	return true
 }
 
+// clearForwardingWarned lets the next time forwarding is enabled, as by turning
+// Mobile Hotspot on again, be warned about.
+func clearForwardingWarned(key interfaceOptionKey) {
+	interfaceOptionState.Lock()
+	defer interfaceOptionState.Unlock()
+	delete(interfaceOptionState.forwardingWarned, key)
+}
+
+// MIB_IPINTERFACE_ROW aligns InterfaceLuid to 8 bytes, on 32-bit systems too,
+// where Go aligns it to 4: there everything after Family is 4 bytes off in
+// windows.MibIpInterfaceRow.
+const (
+	ipInterfaceRowLuid = 8
+	ipInterfaceRowTail = unsafe.Sizeof(windows.MibIpInterfaceRow{}) - unsafe.Offsetof(windows.MibIpInterfaceRow{}.InterfaceLuid)
+)
+
+// callIPInterfaceEntry calls proc with row in the layout of the system.
+func callIPInterfaceEntry(proc *windows.LazyProc, row *windows.MibIpInterfaceRow) uintptr {
+	var native [(ipInterfaceRowLuid + ipInterfaceRowTail + 7) / 8]uint64
+	base := unsafe.Pointer(&native)
+	tail := (*[ipInterfaceRowTail]byte)(unsafe.Add(base, ipInterfaceRowLuid))
+	rowTail := (*[ipInterfaceRowTail]byte)(unsafe.Pointer(&row.InterfaceLuid))
+	*(*uint16)(base) = row.Family
+	*tail = *rowTail
+	ret, _, _ := proc.Call(uintptr(base))
+	row.Family = *(*uint16)(base)
+	*rowTail = *tail
+	return ret
+}
+
 func getIPInterfaceRow(family uint16, index uint32) (windows.MibIpInterfaceRow, error) {
 	row := windows.MibIpInterfaceRow{
 		Family:         family,
 		InterfaceIndex: index,
 	}
-	ret, _, _ := procGetIpInterfaceEntry.Call(uintptr(unsafe.Pointer(&row)))
+	ret := callIPInterfaceEntry(procGetIpInterfaceEntry, &row)
 	if ret != 0 {
 		return windows.MibIpInterfaceRow{}, syscall.Errno(ret)
 	}
@@ -207,7 +272,7 @@ func disableWeakHostSend(row windows.MibIpInterfaceRow) error {
 		InterfaceLuid:  row.InterfaceLuid,
 		InterfaceIndex: row.InterfaceIndex,
 	}
-	ret, _, _ := procGetIpInterfaceEntry.Call(uintptr(unsafe.Pointer(&current)))
+	ret := callIPInterfaceEntry(procGetIpInterfaceEntry, &current)
 	if ret != 0 {
 		return syscall.Errno(ret)
 	}
@@ -226,7 +291,7 @@ func disableWeakHostSend(row windows.MibIpInterfaceRow) error {
 		}
 	}
 	current.WeakHostSend = 0
-	ret, _, _ = procSetIpInterfaceEntry.Call(uintptr(unsafe.Pointer(&current)))
+	ret = callIPInterfaceEntry(procSetIpInterfaceEntry, &current)
 	if ret != 0 {
 		return syscall.Errno(ret)
 	}

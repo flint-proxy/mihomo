@@ -68,7 +68,7 @@ func (g *icmpLoopbackGuard) now() time.Time {
 	return time.Now()
 }
 
-func (g *icmpLoopbackGuard) checkAndRecord(meta icmpEchoMeta) (outKey icmpEchoKey, isLoopback bool, shouldWarn bool) {
+func (g *icmpLoopbackGuard) checkAndRecord(meta icmpEchoMeta) (isLoopback bool, shouldWarn bool) {
 	now := g.now()
 	inKey := icmpEchoKey{
 		destination: meta.destination,
@@ -99,7 +99,7 @@ func (g *icmpLoopbackGuard) checkAndRecord(meta icmpEchoMeta) (outKey icmpEchoKe
 			g.warned[warnKey] = now
 			shouldWarn = true
 		}
-		return icmpEchoKey{}, true, shouldWarn
+		return true, shouldWarn
 	}
 
 	if len(g.sent) >= icmpLoopbackMaxEntries {
@@ -122,20 +122,14 @@ func (g *icmpLoopbackGuard) checkAndRecord(meta icmpEchoMeta) (outKey icmpEchoKe
 		}
 	}
 
-	outKey = icmpEchoKey{
+	outKey := icmpEchoKey{
 		destination: meta.destination,
 		ident:       ^meta.ident,
 		seq:         meta.seq,
 		payloadHash: meta.payloadHash,
 	}
 	g.sent[outKey] = now
-	return outKey, false, false
-}
-
-func (g *icmpLoopbackGuard) forget(key icmpEchoKey) {
-	g.mu.Lock()
-	delete(g.sent, key)
-	g.mu.Unlock()
+	return false, false
 }
 
 type icmpLoopbackDestination struct {
@@ -151,7 +145,7 @@ func (d *icmpLoopbackDestination) WritePacket(packet *buf.Buffer) error {
 	if !ok {
 		return d.inner.WritePacket(packet)
 	}
-	outKey, isLoopback, shouldWarn := d.guard.checkAndRecord(meta)
+	isLoopback, shouldWarn := d.guard.checkAndRecord(meta)
 	if isLoopback {
 		packet.Release()
 		if shouldWarn {
@@ -162,11 +156,8 @@ func (d *icmpLoopbackDestination) WritePacket(packet *buf.Buffer) error {
 		}
 		return nil
 	}
-	err := d.inner.WritePacket(packet)
-	if err != nil {
-		d.guard.forget(outKey)
-	}
-	return err
+	// The entry stays when the write fails: an equal request may be on its way.
+	return d.inner.WritePacket(packet)
 }
 
 func (d *icmpLoopbackDestination) Close() error {
