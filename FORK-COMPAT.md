@@ -142,6 +142,17 @@ Picked with their authors, each commit names its pull request:
   `tunnel.ResetOutboundSessions`.
 - MetaCubeX/mihomo#3703: `url-test` no longer picks a dead first node while no
   alive one has a measured delay for the test URL of the group.
+- MetaCubeX/mihomo#3660: on Windows the TUN listener disables weak host send on
+  the outbound and the TUN interface, also when Teredo enables it later: with
+  it Windows ignores the interface an outbound is bound to and sends the
+  connection back into the TUN. An echo request that comes back is dropped
+  instead of circling without end. Forwarding on the outbound interface
+  (Mobile Hotspot, WSL) has the same effect and is only warned about, see
+  MetaCubeX/mihomo#3186. Here the check also repeats after its rate limit, a
+  steady flow of network events does not put it off, and forwarding enabled
+  again is warned about again. Not covered: the interface of an outbound with
+  an `interface-name` of its own, and echo requests on Linux without raw
+  sockets, where the kernel picks the identifier.
 
 ## Tests
 
