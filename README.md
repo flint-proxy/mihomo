@@ -67,7 +67,7 @@ flowchart LR
 
 | Repository | Role | Lifecycle |
 | :--- | :--- | :--- |
-| **[oviron/flint](https://github.com/oviron/flint)** | Native desktop client (macOS AppKit, Windows WPF) | Standalone app |
+| **[oviron/flint](https://github.com/oviron/flint)** | Native desktop client (macOS AppKit, Windows WPF, Linux GTK 4) | Standalone app |
 | **[oviron/flint-android](https://github.com/oviron/flint-android)** | Android client (Flutter + Kotlin Material 3) | Standalone app |
 | **[oviron/libmihomo-android](https://github.com/oviron/libmihomo-android)** | Standalone Android JNI `.aar` library wrapping mihomo | Standalone library |
 | **[oviron/mihomo](https://github.com/oviron/mihomo)** | Patchset on `MetaCubeX/mihomo` | Temporary upstream bridge |

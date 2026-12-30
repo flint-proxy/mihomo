@@ -27,9 +27,9 @@ share private keys dropped after the handshake, the close of a REALITY
 fallback target passed on, and more), listed in its `FORK.md`.
 oviron/utls also requires `golang.org/x/crypto` v0.55.0, which brings newer
 `golang.org/x/net`, `x/sys` and `x/sync` with it.
-Both need Go 1.25, so the `go` line of this module is 1.25, not 1.20;
-`godebug default=go1.20` keeps the runtime GODEBUG defaults (timers, TLS, x509,
-net/http) where upstream has them.
+The `go` line of this module is 1.26, where upstream has 1.20, so the runtime
+GODEBUG defaults (timers, TLS, x509, net/http) are those of Go 1.26; `go.mod`
+also names the TLS and x509 ones it relies on.
 
 What that means for `client-fingerprint`:
 
