@@ -21,12 +21,12 @@ type URLTestOption struct {
 
 type URLTest struct {
 	*GroupBase
-	selected       string
 	testUrl        string
 	expectedStatus string
 	tolerance      uint16
 	disableUDP     bool
-	fastMux        sync.Mutex // guards fastNode: a Reset of fastSingle lets two calls run
+	fastMux        sync.Mutex // guards selected and fastNode: after a Reset of fastSingle two calls can run at once
+	selected       string
 	fastNode       C.Proxy
 	fastSingle     *singledo.Single[C.Proxy]
 }
@@ -51,7 +51,9 @@ func (u *URLTest) Set(name string) error {
 }
 
 func (u *URLTest) ForceSet(name string) {
+	u.fastMux.Lock()
 	u.selected = name
+	u.fastMux.Unlock()
 	u.fastSingle.Reset()
 }
 
@@ -190,13 +192,16 @@ func (u *URLTest) MarshalJSON() ([]byte, error) {
 	for _, proxy := range u.GetProxies(false) {
 		all = append(all, proxy.Name())
 	}
+	u.fastMux.Lock()
+	selected := u.selected
+	u.fastMux.Unlock()
 	return json.Marshal(map[string]any{
 		"type":           u.Type().String(),
 		"now":            u.Now(),
 		"all":            all,
 		"testUrl":        u.testUrl,
 		"expectedStatus": u.expectedStatus,
-		"fixed":          u.selected,
+		"fixed":          selected,
 		"hidden":         u.Hidden(),
 		"icon":           u.Icon(),
 		"emptyFallback":  u.EmptyFallback().Name(),
