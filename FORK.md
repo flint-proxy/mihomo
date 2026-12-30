@@ -133,7 +133,8 @@ the one of upstream. An option of this fork, not sent upstream.
   `golang.org/x/net` v0.64.0 (GO-2026-7051, GO-2026-6603, GO-2026-6610,
   GO-2026-6611, GO-2026-6612, GO-2026-6617), `github.com/gobwas/ws` v1.5.0
   (GO-2026-6940) and `github.com/andybalholm/brotli` v1.2.7 (GO-2026-6888).
-  `golang.org/x/crypto` follows to v0.60.0. Not sent upstream yet.
+  `golang.org/x/crypto` follows to v0.60.0. Not sent upstream: these versions
+  need Go 1.22 to 1.26, upstream still builds with 1.20.
 - The SOCKS5 outbound fails a request the server rejected; the reply code used
   to be ignored and the client went on with a garbage address. Open upstream from
   another author: MetaCubeX/mihomo#3673.
