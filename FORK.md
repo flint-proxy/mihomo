@@ -83,7 +83,7 @@ set the XTLS Vision writer follows Xray-core:
   comes before it in that write.
 
 Fewer than four values mean Xray's defaults. Without the key the padding is
-the one of upstream.
+the one of upstream. An option of this fork, not sent upstream.
 
 ## Options read the way Xray-core writes them
 
@@ -91,39 +91,54 @@ the one of upstream.
   of the uplink data key are Xray's, the upload method is upper-cased, and
   `?query` in `path` goes into the query. An old mihomo and the fork no longer
   match when those keys are left empty with the data placed in headers or
-  cookies.
+  cookies. Open upstream from others: MetaCubeX/mihomo#3645 and #3647 (padding
+  defaults), #3318 (query). The data key and the upper case are not sent yet.
 - HTTPUpgrade: `?ed=N` in the path of `v2ray-http-upgrade` turns on fast open
-  instead of a WebSocket header the server does not read.
+  instead of a WebSocket header the server does not read. Sent upstream:
+  MetaCubeX/mihomo#3723.
 - `reality-opts.client-version: 26.12.22` sets the client version sent to a
   REALITY server, which checks it with `minClientVer` and `maxClientVer`.
-  Without the key the version is the one upstream sends.
-- `grpc-opts.authority` sets `:authority` apart from the SNI.
+  Without the key the version is the one upstream sends. A new option, not sent
+  upstream.
+- `grpc-opts.authority` sets `:authority` apart from the SNI. A new option, not
+  sent upstream.
 
 ## Smaller fixes
 
 - VLESS `encryption` with 0-RTT keeps the expiry of its ticket on the wall
   clock, like Xray-core 26.12.22. The monotonic clock stands still while a
   device sleeps, so a phone went on using tickets the server had dropped and
-  the first connection after a sleep failed.
+  the first connection after a sleep failed. Sent upstream:
+  MetaCubeX/mihomo#3722.
+- The selected node of `select` and `url-test` groups has no data race between
+  the API and connections. Sent upstream: MetaCubeX/mihomo#3721. `fallback` still
+  has one, MetaCubeX/mihomo#3697 locks it.
+- A failed VLESS, VMess or Trojan dial keeps the cause of its error, which the
+  group check below needs. Not sent on its own: with the cause the tunnel stops
+  retrying when the name of a server does not resolve, and a group gets no second
+  pick for that connection.
 - WebSocket and HTTPUpgrade over TLS with a Chrome fingerprint leave out ALPS:
   Chrome sends that extension only next to `h2`, and these offer `http/1.1`
-  alone. The JA4 of such a connection changes with it.
+  alone. The JA4 of such a connection changes with it. Sent upstream:
+  MetaCubeX/mihomo#3724.
 - The `User-Agent` and `Sec-CH-UA` of XHTTP name a current Chrome, Edge or
   Firefox: the browsers release every two weeks since September 2026, and the
   old count was some ten versions behind by December. The `User-Agent` of Edge
-  has the space it lacked.
+  has the space it lacked. Sent upstream: MetaCubeX/mihomo#3725.
 - A connection with a `client-fingerprint` sends full-size TLS records from
   the start, as browsers do, REALITY included. The small records Go begins a
-  connection with gave it away.
+  connection with gave it away. Not sent: upstream already has a private report
+  of it (MetaCubeX/mihomo#3670).
 - Dependencies with known vulnerabilities on reachable code are raised:
   `golang.org/x/net` v0.64.0 (GO-2026-7051, GO-2026-6603, GO-2026-6610,
   GO-2026-6611, GO-2026-6612, GO-2026-6617), `github.com/gobwas/ws` v1.5.0
   (GO-2026-6940) and `github.com/andybalholm/brotli` v1.2.7 (GO-2026-6888).
-  `golang.org/x/crypto` follows to v0.60.0.
+  `golang.org/x/crypto` follows to v0.60.0. Not sent upstream yet.
 - The SOCKS5 outbound fails a request the server rejected; the reply code used
-  to be ignored and the client went on with a garbage address.
+  to be ignored and the client went on with a garbage address. Open upstream from
+  another author: MetaCubeX/mihomo#3673.
 - VLESS `encryption` bounds a record by 16640 bytes like Xray-core, not by
-  17000.
+  17000. Not sent upstream: no case is known where it matters.
 - A group with a health check (`fallback`, `url-test`, `load-balance`) leaves a
   dead node also when there is little traffic. Upstream tests the nodes after
   `max-failed-times` (5) failures within `timeout` (5 s), but a dial to a server
@@ -131,16 +146,20 @@ the one of upstream.
   and the group waited for the next `interval`. Here two failures of a node in a
   row, more than `timeout` and at most 10 s apart, are enough; during a longer
   outage the next tests wait for `max-failed-times` failures. A TCP connection
-  through the node ends the row. A UDP dial counts when it times out.
+  through the node ends the row. A UDP dial counts when it times out. Not sent
+  upstream yet.
 - `MIHOMO_XUDP_BASEKEY`, an environment variable with 32 random bytes in
   unpadded URL-safe base64, the format of Xray's `XRAY_XUDP_BASEKEY`. With it
   the XUDP GlobalID is a keyed BLAKE3 hash of the client address, as in Xray,
   and survives a restart for as long as the server keeps the flow. By default
-  the ID is seeded per process. Use a different key on every installation.
+  the ID is seeded per process. Use a different key on every installation. An
+  option of this fork, not sent upstream.
 
 ## Fixes from open upstream pull requests
 
-Picked with their authors, each commit names its pull request:
+Picked with their authors, each commit names its pull request. What is added
+here to #3087, #3108, #2836, #3323, #3201 and #3660 is offered to their authors
+in the pull requests:
 
 - MetaCubeX/mihomo#3212: a closed gRPC (`gun`) conn cancels its stream, also
   one still waiting for response headers (with a regression test).
@@ -193,7 +212,8 @@ Picked with their authors, each commit names its pull request:
   its provider.
 - MetaCubeX/mihomo#3201: when the default interface changes, the TUN listener
   resets the sessions of Hysteria, Hysteria2 and TUIC instead of leaving them
-  to a 30-second idle timeout. Here the resets run in the background and new
+  to a 30-second idle timeout. Here it also reaches the outbounds of a config,
+  which are wrapped and were skipped, the resets run in the background and new
   TUIC dials do not wait for them (with a test on real sessions). An app that
   opens the TUN itself, as on Android, has no such monitor and has to call
   `tunnel.ResetOutboundSessions`.
