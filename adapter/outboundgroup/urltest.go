@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"sync"
 	"time"
 
 	"github.com/metacubex/mihomo/common/callback"
@@ -25,6 +26,7 @@ type URLTest struct {
 	expectedStatus string
 	tolerance      uint16
 	disableUDP     bool
+	fastMux        sync.Mutex // guards fastNode: a Reset of fastSingle lets two calls run
 	fastNode       C.Proxy
 	fastSingle     *singledo.Single[C.Proxy]
 }
@@ -61,16 +63,21 @@ func (u *URLTest) DialContext(ctx context.Context, metadata *C.Metadata) (c C.Co
 		c.AppendToChains(u)
 	} else {
 		u.onDialFailed(proxy.Type(), err, u.healthCheck)
+		u.onNodeFailed(proxy, err, u.healthCheck)
 	}
 
 	if N.NeedHandshake(c) {
 		c = callback.NewFirstWriteCallBackConn(c, func(err error) {
 			if err == nil {
 				u.onDialSuccess()
+				u.onNodeConnected(proxy)
 			} else {
 				u.onDialFailed(proxy.Type(), err, u.healthCheck)
+				u.onNodeFailed(proxy, err, u.healthCheck)
 			}
 		})
+	} else if err == nil {
+		u.onNodeConnected(proxy)
 	}
 
 	return c, err
@@ -84,6 +91,7 @@ func (u *URLTest) ListenPacketContext(ctx context.Context, metadata *C.Metadata)
 		pc.AppendToChains(u)
 	} else {
 		u.onDialFailed(proxy.Type(), err, u.healthCheck)
+		u.onNodeFailedUDP(proxy, err, u.healthCheck)
 	}
 
 	return pc, err
@@ -102,6 +110,9 @@ func (u *URLTest) healthCheck() {
 
 func (u *URLTest) fast(touch bool) C.Proxy {
 	elm, _, shared := u.fastSingle.Do(func() (C.Proxy, error) {
+		u.fastMux.Lock()
+		defer u.fastMux.Unlock()
+
 		proxies := u.GetProxies(touch)
 		if u.selected != "" {
 			for _, proxy := range proxies {
