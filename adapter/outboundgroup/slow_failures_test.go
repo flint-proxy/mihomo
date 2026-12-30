@@ -175,9 +175,10 @@ func TestSlowFailureRuns(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {
 				var s slowFailures
+				node := deadNode()
 				tests := 0
 				for i := 0; i < tt.times; i++ {
-					if s.failed("node", window, 5) {
+					if s.failed(node, window, 5) {
 						tests++
 					}
 					time.Sleep(tt.pause)
@@ -191,10 +192,11 @@ func TestSlowFailureRuns(t *testing.T) {
 func TestAConnectionEndsTheRun(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		var s slowFailures
-		require.False(t, s.failed("node", 5*time.Second, 5))
-		s.connected("node")
+		node := deadNode()
+		require.False(t, s.failed(node, 5*time.Second, 5))
+		s.connected(node)
 		time.Sleep(7 * time.Second)
-		require.False(t, s.failed("node", 5*time.Second, 5))
+		require.False(t, s.failed(node, 5*time.Second, 5))
 	})
 }
 

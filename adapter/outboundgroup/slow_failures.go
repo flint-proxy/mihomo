@@ -21,7 +21,7 @@ const slowFailureGap = 10 * time.Second
 // health check.
 type slowFailures struct {
 	mux  sync.Mutex
-	runs map[string]*failureRun
+	runs map[C.Proxy]*failureRun // by instance: providers may repeat a name
 }
 
 // failureRun is the failures of one node in a row.
@@ -36,20 +36,20 @@ type failureRun struct {
 // nodes now: at the second failure of a run that has outlasted window, later in
 // the same run only after every maxFailed failures, or a long outage would keep
 // the group testing.
-func (s *slowFailures) failed(node string, window time.Duration, maxFailed int) bool {
+func (s *slowFailures) failed(node C.Proxy, window time.Duration, maxFailed int) bool {
 	s.mux.Lock()
 	defer s.mux.Unlock()
 
 	now := time.Now()
-	for name, run := range s.runs {
+	for old, run := range s.runs {
 		if now.Sub(run.last) > slowFailureGap {
-			delete(s.runs, name)
+			delete(s.runs, old)
 		}
 	}
 	run := s.runs[node]
 	if run == nil {
 		if s.runs == nil {
-			s.runs = make(map[string]*failureRun)
+			s.runs = make(map[C.Proxy]*failureRun)
 		}
 		run = &failureRun{first: now}
 		s.runs[node] = run
@@ -69,7 +69,7 @@ func (s *slowFailures) failed(node string, window time.Duration, maxFailed int) 
 	return true
 }
 
-func (s *slowFailures) connected(node string) {
+func (s *slowFailures) connected(node C.Proxy) {
 	s.mux.Lock()
 	delete(s.runs, node)
 	s.mux.Unlock()
@@ -85,7 +85,7 @@ func (gb *GroupBase) onNodeFailed(proxy C.Proxy, err error, healthCheck func()) 
 	if errors.Is(err, C.ErrNotSupport) || errors.Is(err, context.Canceled) {
 		return
 	}
-	if gb.slowFailures.failed(proxy.Name(), time.Duration(gb.testTimeout)*time.Millisecond, gb.maxFailedTimes) {
+	if gb.slowFailures.failed(proxy, time.Duration(gb.testTimeout)*time.Millisecond, gb.maxFailedTimes) {
 		log.Warnln("because %s of %s keeps failing, activate health check", proxy.Name(), gb.Name())
 		go healthCheck()
 	}
@@ -103,5 +103,5 @@ func (gb *GroupBase) onNodeFailedUDP(proxy C.Proxy, err error, healthCheck func(
 
 // onNodeConnected ends the run of a node that a TCP connection got through.
 func (gb *GroupBase) onNodeConnected(proxy C.Proxy) {
-	gb.slowFailures.connected(proxy.Name())
+	gb.slowFailures.connected(proxy)
 }
