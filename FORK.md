@@ -226,8 +226,12 @@ the upstream release it is made from, then the number of our build on it, which
 starts again at 1 on a new upstream release. `mihomo -v` prints the tag.
 
 Pushing a tag runs `.github/workflows/flint-release.yml`, which publishes
-gzipped `linux-arm64` and `darwin-arm64` binaries named like upstream assets
-(`mihomo-linux-arm64-<tag>.gz`) with `SHA256SUMS`.
+gzipped binaries named like upstream assets (`mihomo-linux-arm64-<tag>.gz`)
+with `SHA256SUMS`: for Linux on `arm64`, `amd64-compatible`, `armv7`, `mipsle`
+and `mips` (each of the two in `softfloat` and `hardfloat`), which covers
+Keenetic and OpenWrt routers, and for macOS on `arm64`. Each Linux build is
+started under QEMU first. Run by hand with a tag, the workflow adds the builds
+an earlier release lacks.
 `.github/workflows/flint-test.yml` runs the tests on every push. The upstream
 workflows are disabled in this repository.
 
