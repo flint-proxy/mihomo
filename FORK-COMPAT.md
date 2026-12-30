@@ -154,6 +154,14 @@ Picked with their authors, each commit names its pull request:
   an `interface-name` of its own, and echo requests on Linux without raw
   sockets, where the kernel picks the identifier.
 
+Fixed here in another way than upstream proposes:
+
+- MetaCubeX/mihomo#3530 (MetaCubeX/sing-tun#50): on macOS the TUN listener with
+  `auto-detect-interface` stayed on an unplugged interface until a restart. The
+  failing connections made a steady flow of route messages, and each put the
+  check of the default interface off by another second. The flow is now thinned
+  out before it gets to the monitor of sing-tun, which needs no fork for that.
+
 ## Tests
 
 `xraytest/` runs the outbounds against a real Xray-core binary. Without

@@ -59,6 +59,7 @@ type Listener struct {
 
 	interfaceOptions        interfaceOptionsChecker
 	interfaceOptionsElement *list.Element[tun.NetworkUpdateCallback]
+	defaultInterfaceElement *list.Element[tun.DefaultInterfaceUpdateCallback]
 
 	cDialerInterfaceFinder dialer.InterfaceFinder
 
@@ -370,13 +371,13 @@ func New(options LC.Tun, tunnel C.Tunnel, additions ...inbound.Addition) (l *Lis
 		if disable, _ := strconv.ParseBool(os.Getenv("DISABLE_OVERRIDE_ANDROID_VPN")); disable {
 			overrideAndroidVPN = false
 		}
-		defaultInterfaceMonitor, err = tun.NewDefaultInterfaceMonitor(networkUpdateMonitor, log.SingLogger, tun.DefaultInterfaceMonitorOptions{InterfaceFinder: interfaceFinder, OverrideAndroidVPN: overrideAndroidVPN})
+		defaultInterfaceMonitor, err = tun.NewDefaultInterfaceMonitor(newSpacedNetworkMonitor(networkUpdateMonitor), log.SingLogger, tun.DefaultInterfaceMonitorOptions{InterfaceFinder: interfaceFinder, OverrideAndroidVPN: overrideAndroidVPN})
 		if err != nil {
 			err = E.Cause(err, "create DefaultInterfaceMonitor")
 			return
 		}
 		l.defaultInterfaceMonitor = defaultInterfaceMonitor
-		defaultInterfaceMonitor.RegisterCallback(func(defaultInterface *control.Interface, event int) {
+		l.defaultInterfaceElement = defaultInterfaceMonitor.RegisterCallback(func(defaultInterface *control.Interface, event int) {
 			if defaultInterface != nil {
 				log.Warnln("[TUN] default interface changed by monitor, => %s", defaultInterface.Name)
 				scheduleInterfaceOptionsCheck()
@@ -718,6 +719,12 @@ func (l *Listener) Close() error {
 	if l.networkUpdateMonitor != nil && l.interfaceOptionsElement != nil {
 		l.networkUpdateMonitor.UnregisterCallback(l.interfaceOptionsElement)
 		l.interfaceOptionsElement = nil
+	}
+	if l.defaultInterfaceMonitor != nil && l.defaultInterfaceElement != nil {
+		// a check that is already due still runs after the monitor is closed: it
+		// must not reset the sessions of the next listener
+		l.defaultInterfaceMonitor.UnregisterCallback(l.defaultInterfaceElement)
+		l.defaultInterfaceElement = nil
 	}
 	resolver.RemoveSystemDnsBlacklist(l.dnsServerIp...)
 	if l.autoRedirectOutputMark != 0 {
