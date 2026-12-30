@@ -407,11 +407,21 @@ func (p *autoCloseProxyAdapter) Close() error {
 	return p.closeErr
 }
 
+// autoCloseSessionAdapter is an autoCloseProxyAdapter of an outbound that keeps
+// a session it can reset.
+type autoCloseSessionAdapter struct {
+	*autoCloseProxyAdapter
+	C.SessionResetter
+}
+
 func NewAutoCloseProxyAdapter(adapter ProxyAdapter) ProxyAdapter {
 	proxy := &autoCloseProxyAdapter{
 		ProxyAdapter: adapter,
 	}
 	// auto close ProxyAdapter
 	runtime.SetFinalizer(proxy, (*autoCloseProxyAdapter).Close)
+	if resetter, ok := adapter.(C.SessionResetter); ok { // embedding ProxyAdapter hides it
+		return &autoCloseSessionAdapter{autoCloseProxyAdapter: proxy, SessionResetter: resetter}
+	}
 	return proxy
 }
