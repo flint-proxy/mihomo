@@ -1,4 +1,4 @@
-name: oviron test
+name: flint test
 
 # xraytest/ runs the outbounds against a real Xray-core binary.
 on:

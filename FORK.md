@@ -221,21 +221,21 @@ Fixed here in another way than upstream proposes:
 
 ## Versions
 
-A release is tagged `v<upstream>-oviron.<n>`, for example `v1.19.36-oviron.6`:
+A release is tagged `v<upstream>-flint.<n>`, for example `v1.19.36-flint.1`:
 the upstream release it is made from, then the number of our build on it, which
 starts again at 1 on a new upstream release. `mihomo -v` prints the tag.
 
-Pushing a tag runs `.github/workflows/oviron-release.yml`, which publishes
+Pushing a tag runs `.github/workflows/flint-release.yml`, which publishes
 gzipped `linux-arm64` and `darwin-arm64` binaries named like upstream assets
 (`mihomo-linux-arm64-<tag>.gz`) with `SHA256SUMS`.
-`.github/workflows/oviron-test.yml` runs the tests on every push. The upstream
+`.github/workflows/flint-test.yml` runs the tests on every push. The upstream
 workflows are disabled in this repository.
 
 Until December 2026 the fork was three branches with releases of their own:
 `utls` (the fingerprints alone), `compat` and `full` (`compat` and the client
 side of Finalmask, Mux.Cool, MASQUE over Xray, XDRIVE and reverse). `compat` is
-what went on, and counts on from `v1.19.36-compat.5`. The old tags and releases
-stay; `v1.19.36-full.5` is the last of `full`.
+what went on: `v1.19.36-flint.1` follows `v1.19.36-compat.5`. The old tags and
+releases stay; `v1.19.36-full.5` is the last of `full`.
 
 ## New upstream release
 
@@ -244,8 +244,8 @@ git fetch upstream --tags
 git rebase --onto vNEW vOLD compat
 go mod tidy && go build ./...
 git push --force-with-lease origin compat
-# once oviron test is green
-git tag vNEW-oviron.1 compat && git push origin vNEW-oviron.1
+# once flint test is green
+git tag vNEW-flint.1 compat && git push origin vNEW-flint.1
 ```
 
 A patch that upstream has taken is dropped in the rebase, and its lines here
@@ -266,4 +266,4 @@ docker run --rm -v "$PWD":/src -v /tmp/xraybin:/xray:ro -e XRAY_BIN=/xray/xray \
 
 Some of its cases are known gaps: what an Xray-core server offers and mihomo
 does not speak. They are expected to fail.
-`.github/workflows/oviron-test.yml` runs the same on every push.
+`.github/workflows/flint-test.yml` runs the same on every push.

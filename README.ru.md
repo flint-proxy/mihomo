@@ -8,7 +8,7 @@
 
 <p>
   <a href="https://github.com/oviron/mihomo/releases/latest"><img src="https://img.shields.io/github/v/release/oviron/mihomo?style=flat-square&color=FF6B00&logo=github" alt="Последний релиз"></a>
-  <a href="https://github.com/oviron/mihomo/actions/workflows/oviron-test.yml"><img src="https://img.shields.io/github/actions/workflow/status/oviron/mihomo/oviron-test.yml?branch=compat&style=flat-square&logo=githubactions&logoColor=white&label=compat%20tests" alt="Тесты"></a>
+  <a href="https://github.com/oviron/mihomo/actions/workflows/flint-test.yml"><img src="https://img.shields.io/github/actions/workflow/status/oviron/mihomo/flint-test.yml?branch=compat&style=flat-square&logo=githubactions&logoColor=white&label=compat%20tests" alt="Тесты"></a>
   <a href="https://github.com/MetaCubeX/mihomo/releases/tag/v1.19.35"><img src="https://img.shields.io/badge/upstream%20base-MetaCubeX%2Fmihomo%20v1.19.35-162B3D?style=flat-square" alt="База апстрима"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/oviron/mihomo?style=flat-square&color=2B6CB0" alt="Лицензия GPL-3.0"></a>
 </p>
@@ -32,7 +32,7 @@
 
 Ветка `compat` — это тег апстрима плюс все правки ниже: отпечатки [oviron/utls](https://github.com/oviron/utls/blob/oviron/README.ru.md) (Firefox 158, Chrome 155) и исправления совместимости клиента с сервером `Xray-core 26.12.22`. Каждая описана в [FORK.md](FORK.md).
 
-Теги — `v<апстрим>-oviron.<n>`: версия апстрима, затем номер нашей сборки на ней. Это ядро [oviron/flint](https://github.com/oviron/flint/blob/main/README.ru.md) и, через [oviron/libmihomo-android](https://github.com/oviron/libmihomo-android/blob/main/README.ru.md), [oviron/flint-android](https://github.com/oviron/flint-android/blob/main/README.ru.md).
+Теги — `v<апстрим>-flint.<n>`: версия апстрима, затем номер нашей сборки на ней. Это ядро [oviron/flint](https://github.com/oviron/flint/blob/main/README.ru.md) и, через [oviron/libmihomo-android](https://github.com/oviron/libmihomo-android/blob/main/README.ru.md), [oviron/flint-android](https://github.com/oviron/flint-android/blob/main/README.ru.md).
 
 ## Чего сейчас не хватает в апстриме
 
@@ -51,7 +51,7 @@
 
 - **Без долгосрочного расхождения:** структура модулей и формат конфига остаются совместимыми с апстримом `MetaCubeX/mihomo`.
 - **Сброс патчей при ребейзе:** на каждый новый тег апстрима ветка перебазируется на него, а патчи, уже попавшие в апстрим, удаляются.
-- **Теги релизов:** `v<апстрим>-oviron.<n>` (например `v1.19.36-oviron.6`), бинарники `linux-arm64` и `darwin-arm64` с `SHA256SUMS`.
+- **Теги релизов:** `v<апстрим>-flint.<n>` (например `v1.19.36-flint.1`), бинарники `linux-arm64` и `darwin-arm64` с `SHA256SUMS`.
 - **Общая документация mihomo:** см. [wiki.metacubex.one](https://wiki.metacubex.one/) и [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo).
 
 ## Экосистема Flint

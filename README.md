@@ -8,7 +8,7 @@
 
 <p>
   <a href="https://github.com/oviron/mihomo/releases/latest"><img src="https://img.shields.io/github/v/release/oviron/mihomo?style=flat-square&color=FF6B00&logo=github" alt="Latest Release"></a>
-  <a href="https://github.com/oviron/mihomo/actions/workflows/oviron-test.yml"><img src="https://img.shields.io/github/actions/workflow/status/oviron/mihomo/oviron-test.yml?branch=compat&style=flat-square&logo=githubactions&logoColor=white&label=compat%20tests" alt="Tests"></a>
+  <a href="https://github.com/oviron/mihomo/actions/workflows/flint-test.yml"><img src="https://img.shields.io/github/actions/workflow/status/oviron/mihomo/flint-test.yml?branch=compat&style=flat-square&logo=githubactions&logoColor=white&label=compat%20tests" alt="Tests"></a>
   <a href="https://github.com/MetaCubeX/mihomo/releases/tag/v1.19.36"><img src="https://img.shields.io/badge/upstream%20base-MetaCubeX%2Fmihomo%20v1.19.36-162B3D?style=flat-square" alt="Upstream Base"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/oviron/mihomo?style=flat-square&color=2B6CB0" alt="GPL-3.0 License"></a>
 </p>
@@ -32,7 +32,7 @@
 
 Branch `compat` is an upstream release tag plus every fix below: the fingerprints of [oviron/utls](https://github.com/oviron/utls) (Firefox 158, Chrome 155) and the client-side interoperability fixes against an `Xray-core 26.12.22` server. [FORK.md](FORK.md) describes each of them.
 
-Releases are tagged `v<upstream>-oviron.<n>`: the upstream version, then our build on it. This is the core of [oviron/flint](https://github.com/oviron/flint) and, through [oviron/libmihomo-android](https://github.com/oviron/libmihomo-android), of [oviron/flint-android](https://github.com/oviron/flint-android).
+Releases are tagged `v<upstream>-flint.<n>`: the upstream version, then our build on it. This is the core of [oviron/flint](https://github.com/oviron/flint) and, through [oviron/libmihomo-android](https://github.com/oviron/libmihomo-android), of [oviron/flint-android](https://github.com/oviron/flint-android).
 
 ## What Upstream Currently Lacks
 
@@ -45,13 +45,13 @@ Releases are tagged `v<upstream>-oviron.<n>`: the upstream version, then our bui
 | **Dead nodes in groups** | With little traffic a group stays on a dead node until the next scheduled test | Two timed-out dials in a row make the group test its nodes |
 | **SOCKS5 / VLESS enc / XUDP** | Ignored SOCKS5 error reply; 17000 B vlessenc bound; per-process XUDP ID | Enforces SOCKS5 reply code, 16640 B bound, and optional `MIHOMO_XUDP_BASEKEY` |
 
-The interoperability fixes are tested against a real `ghcr.io/xtls/xray-core:26.12.22` binary in `xraytest/` on every push (`.github/workflows/oviron-test.yml`).
+The interoperability fixes are tested against a real `ghcr.io/xtls/xray-core:26.12.22` binary in `xraytest/` on every push (`.github/workflows/flint-test.yml`).
 
 ## Upstream Convergence Policy
 
 - **No permanent divergence:** patches are never stacked into a custom fork identity; module structure and config syntax stay compatible with upstream `MetaCubeX/mihomo`.
 - **Drop-on-rebase:** on every new upstream release tag `vNEW`, the branch is rebased onto it, and any patch already landed in upstream is removed.
-- **Release naming:** tags follow `v<upstream>-oviron.<n>` (for example `v1.19.36-oviron.6`), with `mihomo-linux-arm64-<tag>.gz`, `mihomo-darwin-arm64-<tag>.gz`, and `SHA256SUMS`.
+- **Release naming:** tags follow `v<upstream>-flint.<n>` (for example `v1.19.36-flint.1`), with `mihomo-linux-arm64-<tag>.gz`, `mihomo-darwin-arm64-<tag>.gz`, and `SHA256SUMS`.
 - **Upstream docs & bug reports:** for general mihomo documentation see [wiki.metacubex.one](https://wiki.metacubex.one/) and [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo).
 
 ## Flint Ecosystem

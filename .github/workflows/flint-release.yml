@@ -1,9 +1,9 @@
-name: oviron release
+name: flint release
 
 # A tag is the upstream release and the number of our build on it.
 on:
   push:
-    tags: ["v*-oviron.*"]
+    tags: ["v*-flint.*"]
 
 permissions:
   contents: read
@@ -61,5 +61,5 @@ jobs:
           utls=$(go list -m -f '{{.Replace.Path}} {{.Replace.Version}}' github.com/metacubex/utls)
           cd dist && sha256sum mihomo-*.gz > SHA256SUMS && cd ..
           printf 'Upstream MetaCubeX/mihomo %s with the TLS fingerprints of `%s` and the fixes for Xray-core servers.\n\nWhat it adds: [FORK.md](https://github.com/%s/blob/%s/FORK.md).\n' \
-            "${tag%-oviron.*}" "$utls" "$GITHUB_REPOSITORY" "$tag" > notes.md
+            "${tag%-flint.*}" "$utls" "$GITHUB_REPOSITORY" "$tag" > notes.md
           gh release create "$tag" dist/* --verify-tag --title "$tag" --notes-file notes.md --latest
