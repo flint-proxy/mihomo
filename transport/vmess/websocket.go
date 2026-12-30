@@ -494,6 +494,7 @@ func StreamWebsocketConn(ctx context.Context, conn net.Conn, c *WebsocketConfig)
 		if q := u.Query(); q.Get("ed") != "" {
 			if ed, err := strconv.Atoi(q.Get("ed")); err == nil {
 				if c.V2rayHttpUpgrade { // Xray's HTTPUpgrade takes early data right after the request, not in a header
+					c.MaxEarlyData = 0
 					c.V2rayHttpUpgradeFastOpen = c.V2rayHttpUpgradeFastOpen || ed > 0
 				} else {
 					c.MaxEarlyData = ed
