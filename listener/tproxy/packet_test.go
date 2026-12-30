@@ -32,14 +32,15 @@ func TestServeLocalConnIdleExit(t *testing.T) {
 
 	rAddr := netip.MustParseAddrPort("203.0.113.1:53")
 	lAddr := netip.MustParseAddrPort("192.0.2.1:40000")
+	const association = "192.0.2.1:40000#dns53"
 	table := nat.New()
-	table.GetOrCreate(lAddr.String(), func() C.PacketSender { return nil })
-	table.AddForLocalConn(lAddr.String(), rAddr.String(), lc)
+	table.GetOrCreate(association, func() C.PacketSender { return nil })
+	table.AddForLocalConn(association, rAddr.String(), lc)
 	tunnel := &fakeTunnel{nat: table, packets: make(chan []byte, 8)}
 
 	done := make(chan struct{})
 	go func() {
-		serveLocalConn(lc, rAddr, lAddr, tunnel, 100*time.Millisecond)
+		serveLocalConn(lc, association, rAddr, lAddr, tunnel, 100*time.Millisecond)
 		close(done)
 	}()
 
@@ -48,7 +49,7 @@ func TestServeLocalConnIdleExit(t *testing.T) {
 	case <-time.After(3 * time.Second):
 		t.Fatal("reader goroutine still running after the idle timeout")
 	}
-	if got := table.GetForLocalConn(lAddr.String(), rAddr.String()); got != nil {
+	if got := table.GetForLocalConn(association, rAddr.String()); got != nil {
 		t.Fatal("NAT entry was not removed on idle exit")
 	}
 	if _, err := lc.WriteToUDP([]byte("x"), lc.LocalAddr().(*net.UDPAddr)); err == nil {
@@ -79,19 +80,20 @@ func TestWriteBackKeepsLocalConnAlive(t *testing.T) {
 
 	rAddr := netip.MustParseAddrPort("203.0.113.1:53")
 	lAddr := netip.MustParseAddrPort("192.0.2.1:40000")
+	const association = "192.0.2.1:40000#dns53"
 	table := nat.New()
-	table.GetOrCreate(lAddr.String(), func() C.PacketSender { return nil })
-	table.AddForLocalConn(lAddr.String(), rAddr.String(), lc)
+	table.GetOrCreate(association, func() C.PacketSender { return nil })
+	table.AddForLocalConn(association, rAddr.String(), lc)
 	tunnel := &fakeTunnel{nat: table, packets: make(chan []byte, 8)}
 
 	done := make(chan struct{})
 	go func() {
-		serveLocalConn(lc, rAddr, lAddr, tunnel, localConnIdleTimeout)
+		serveLocalConn(lc, association, rAddr, lAddr, tunnel, localConnIdleTimeout)
 		close(done)
 	}()
 
 	// replies keep going out for longer than the idle timeout while nothing is read
-	pkt := &packet{lAddr: lAddr, tunnel: tunnel}
+	pkt := &packet{association: association, lAddr: lAddr, tunnel: tunnel}
 	for i := 0; i < 8; i++ {
 		time.Sleep(250 * time.Millisecond)
 		if _, err := pkt.WriteBack([]byte("x"), net.UDPAddrFromAddrPort(rAddr)); err != nil {
@@ -123,15 +125,16 @@ func TestServeLocalConnIdleExitKeepsNewerConn(t *testing.T) {
 
 	rAddr := netip.MustParseAddrPort("203.0.113.1:53")
 	lAddr := netip.MustParseAddrPort("192.0.2.1:40000")
+	const association = "192.0.2.1:40000#dns53"
 	table := nat.New()
-	table.GetOrCreate(lAddr.String(), func() C.PacketSender { return nil })
+	table.GetOrCreate(association, func() C.PacketSender { return nil })
 	// the nat table already holds a newer conn for this key
-	table.AddForLocalConn(lAddr.String(), rAddr.String(), newer)
+	table.AddForLocalConn(association, rAddr.String(), newer)
 	tunnel := &fakeTunnel{nat: table, packets: make(chan []byte, 8)}
 
 	done := make(chan struct{})
 	go func() {
-		serveLocalConn(stale, rAddr, lAddr, tunnel, 100*time.Millisecond)
+		serveLocalConn(stale, association, rAddr, lAddr, tunnel, 100*time.Millisecond)
 		close(done)
 	}()
 	select {
@@ -139,7 +142,7 @@ func TestServeLocalConnIdleExitKeepsNewerConn(t *testing.T) {
 	case <-time.After(3 * time.Second):
 		t.Fatal("stale reader still running after the idle timeout")
 	}
-	if got := table.GetForLocalConn(lAddr.String(), rAddr.String()); got != newer {
+	if got := table.GetForLocalConn(association, rAddr.String()); got != newer {
 		t.Fatal("stale reader removed the newer conn from the nat table")
 	}
 	if _, err := newer.WriteToUDP([]byte("x"), newer.LocalAddr().(*net.UDPAddr)); err != nil {

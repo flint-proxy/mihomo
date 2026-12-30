@@ -14,12 +14,17 @@ import (
 )
 
 type packet struct {
-	pc        net.PacketConn
-	lAddr     netip.AddrPort
-	buf       []byte
-	tunnel    C.Tunnel
-	additions []inbound.Addition
+	association string
+	pc          net.PacketConn
+	lAddr       netip.AddrPort
+	buf         []byte
+	tunnel      C.Tunnel
+	additions   []inbound.Addition
 }
+
+// UDPAssociationKey must not be recomputed from a reply. The source
+// of a reply can differ from the packet's original destination.
+func (c *packet) UDPAssociationKey() string { return c.association }
 
 func (c *packet) Data() []byte {
 	return c.buf
@@ -28,7 +33,7 @@ func (c *packet) Data() []byte {
 // WriteBack opens a new socket binding `addr` to write UDP packet back
 func (c *packet) WriteBack(b []byte, addr net.Addr) (n int, err error) {
 	rAddr := addr.(*net.UDPAddr).AddrPort() // tunnel's handleUDPToLocal will ensure addr is *net.UDPAddr
-	tc, err := createOrGetLocalConn(rAddr, c.lAddr, c.tunnel, c.additions...)
+	tc, err := createOrGetLocalConn(c.association, rAddr, c.lAddr, c.tunnel, c.additions...)
 	if err != nil {
 		return
 	}
@@ -36,7 +41,7 @@ func (c *packet) WriteBack(b []byte, addr net.Addr) (n int, err error) {
 	if errors.Is(err, net.ErrClosed) {
 		// the reader released tc (idle timeout) between our lookup and the write;
 		// failing here would make the tunnel tear down the whole flow, so use a fresh conn
-		tc, err = createOrGetLocalConn(rAddr, c.lAddr, c.tunnel, c.additions...)
+		tc, err = createOrGetLocalConn(c.association, rAddr, c.lAddr, c.tunnel, c.additions...)
 		if err != nil {
 			return
 		}
@@ -66,9 +71,9 @@ func (c *packet) InAddr() net.Addr {
 // this function listen at rAddr and write to lAddr
 // for here, rAddr is the ip/port client want to access
 // lAddr is the ip/port client opened
-func createOrGetLocalConn(rAddr, lAddr netip.AddrPort, tunnel C.Tunnel, additions ...inbound.Addition) (*net.UDPConn, error) {
+func createOrGetLocalConn(local string, rAddr, lAddr netip.AddrPort, tunnel C.Tunnel, additions ...inbound.Addition) (*net.UDPConn, error) {
 	remote := rAddr.String()
-	local := lAddr.String()
+
 	natTable := tunnel.NatTable()
 	localConn := natTable.GetForLocalConn(local, remote)
 	// localConn not exist
@@ -91,7 +96,7 @@ func createOrGetLocalConn(rAddr, lAddr netip.AddrPort, tunnel C.Tunnel, addition
 				natTable.DeleteLockForLocalConn(local, remote)
 				cond.Broadcast()
 			}()
-			conn, err := listenLocalConn(rAddr, lAddr, tunnel, additions...)
+			conn, err := listenLocalConn(local, rAddr, lAddr, tunnel, additions...)
 			if err != nil {
 				log.Errorln("listenLocalConn failed with error: %s, packet loss (rAddr[%T]=%s lAddr[%T]=%s)", err.Error(), rAddr, remote, lAddr, local)
 				return nil, err
@@ -105,12 +110,12 @@ func createOrGetLocalConn(rAddr, lAddr netip.AddrPort, tunnel C.Tunnel, addition
 
 // this function listen at rAddr
 // and send what received to program itself, then send to real remote
-func listenLocalConn(rAddr, lAddr netip.AddrPort, tunnel C.Tunnel, additions ...inbound.Addition) (*net.UDPConn, error) {
+func listenLocalConn(local string, rAddr, lAddr netip.AddrPort, tunnel C.Tunnel, additions ...inbound.Addition) (*net.UDPConn, error) {
 	lc, err := dialUDP("udp", rAddr, lAddr)
 	if err != nil {
 		return nil, err
 	}
-	go serveLocalConn(lc, rAddr, lAddr, tunnel, localConnIdleTimeout, additions...)
+	go serveLocalConn(lc, local, rAddr, lAddr, tunnel, localConnIdleTimeout, additions...)
 	return lc, nil
 }
 
@@ -120,8 +125,9 @@ var localConnIdleTimeout = 60 * time.Second
 
 // serveLocalConn reads from lc and hands each packet to the tunnel.
 // It returns once lc fails to read; unless lc was already closed, that means it
-// stayed idle for `idle`, so lc and its nat entry are released too.
-func serveLocalConn(lc *net.UDPConn, rAddr, lAddr netip.AddrPort, tunnel C.Tunnel, idle time.Duration, additions ...inbound.Addition) {
+// stayed idle for `idle`, so lc and its nat entry are released too. `local` is the
+// association lc was created for, which is not always the one of what it reads.
+func serveLocalConn(lc *net.UDPConn, local string, rAddr, lAddr netip.AddrPort, tunnel C.Tunnel, idle time.Duration, additions ...inbound.Addition) {
 	log.Debugln("TProxy listenLocalConn rAddr=%s lAddr=%s", rAddr, lAddr)
 	for {
 		_ = lc.SetReadDeadline(time.Now().Add(idle))
@@ -133,8 +139,8 @@ func serveLocalConn(lc *net.UDPConn, rAddr, lAddr netip.AddrPort, tunnel C.Tunne
 				// idle timeout or a socket error (e.g. ICMP refused); the next reply recreates the conn.
 				// Only remove the nat entry if it still holds lc, a newer conn must stay.
 				natTable := tunnel.NatTable()
-				if natTable.GetForLocalConn(lAddr.String(), rAddr.String()) == lc {
-					natTable.DeleteForLocalConn(lAddr.String(), rAddr.String())
+				if natTable.GetForLocalConn(local, rAddr.String()) == lc {
+					natTable.DeleteForLocalConn(local, rAddr.String())
 				}
 				_ = lc.Close()
 			}
