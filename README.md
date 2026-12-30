@@ -2,7 +2,7 @@
 
 # oviron/mihomo
 
-**Temporary layered patchset on top of [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo) for current TLS fingerprints and Xray-core 26.12.22 interoperability.**
+**Temporary patchset on top of [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo) for current TLS fingerprints and Xray-core 26.12.22 interoperability.**
 
 **English** · [Русский](README.ru.md)
 
@@ -14,7 +14,7 @@
 </p>
 
 <p>
-  <a href="#three-temporary-layers">Layers</a> ·
+  <a href="#one-branch-one-line-of-releases">Releases</a> ·
   <a href="#what-upstream-currently-lacks">Patch Matrix</a> ·
   <a href="#upstream-convergence-policy">Convergence Policy</a> ·
   <a href="#flint-ecosystem">Flint Ecosystem</a>
@@ -24,52 +24,45 @@
 
 > [!IMPORTANT]
 > **This is a temporary bridge fork, not a permanent replacement for upstream.**
-> It exists solely while [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo) lags behind on specific features needed against current `Xray-core 26.12.22` servers and modern browser TLS ClientHellos. Every layer is cleanly rebased onto new upstream release tags, and individual patches are **dropped as soon as upstream merges equivalents**.
+> It exists solely while [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo) lags behind on specific features needed against current `Xray-core 26.12.22` servers and modern browser TLS ClientHellos. It is rebased onto every new upstream release tag, and individual patches are **dropped as soon as upstream merges equivalents**.
 
 ---
 
-## Three Temporary Layers
+## One Branch, One Line of Releases
 
-Each branch sits directly on top of the previous one so consumers can pick the smallest delta they need:
+Branch `compat` is an upstream release tag plus every fix below: the fingerprints of [oviron/utls](https://github.com/oviron/utls) (Firefox 158, Chrome 155) and the client-side interoperability fixes against an `Xray-core 26.12.22` server. [FORK.md](FORK.md) describes each of them.
 
-| Branch | Sits on | What it adds | Technical spec | Delta size |
-| :--- | :--- | :--- | :--- | :--- |
-| **`utls`** | `MetaCubeX/mihomo` tag | Replaces `metacubex/utls` with [oviron/utls](https://github.com/oviron/utls) (Firefox 158, Chrome 155, P-256 key-share fix, zstd CVE fix) | [FORK.md](FORK.md) | `go.mod` replace + `chrome155` |
-| **`compat`** *(default)* | `utls` | Client-side interoperability fixes against an `Xray-core 26.12.22` server (verified in CI against a real `xray` binary) | [FORK-COMPAT.md](FORK-COMPAT.md) | ~460 lines |
-| **`full`** | `compat` | Client side of newer Xray-core server features not yet in upstream (`finalmask`, `Mux.Cool`, `MASQUE`, `XDrive`, `xdns`, reverse) | [FORK-FULL.md](https://github.com/oviron/mihomo/blob/full/FORK-FULL.md) | ~17k lines |
-
-`compat` is the default branch used daily by [oviron/flint](https://github.com/oviron/flint) and offered as an optional core in [oviron/flint-android](https://github.com/oviron/flint-android) via [oviron/libmihomo-android](https://github.com/oviron/libmihomo-android).
+Releases are tagged `v<upstream>-oviron.<n>`: the upstream version, then our build on it. This is the core of [oviron/flint](https://github.com/oviron/flint) and, through [oviron/libmihomo-android](https://github.com/oviron/libmihomo-android), of [oviron/flint-android](https://github.com/oviron/flint-android).
 
 ## What Upstream Currently Lacks
 
-| Area | Upstream `v1.19.36` | This patchset | Layer |
-| :--- | :--- | :--- | :--- |
-| **Browser TLS parrots** | `firefox` = Firefox 148; no Chrome 155 | `firefox` = Firefox 158 (with 240B GREASE ECH + X25519MLKEM768); adds `chrome155` | `utls` |
-| **P-256 key-share & zstd CVE** | Drops P-256 private key; `klauspost/compress v1.17.9` | Keeps every classical key share; bumps `klauspost/compress` to `v1.20.4` (`GHSA-fpmh-frq8-7rj8`) | `utls` |
-| **XTLS Vision padding** | Unpadded inner ClientHello ≥ 900 B (exposes PQ ClientHello size) | Supports Xray's `testseed` padding law and waits for whole TLS records before direct copy | `compat` |
-| **XHTTP / HTTPUpgrade / gRPC / REALITY parity** | Minor option & header mismatches with Xray-core 26.12.22 | Xray-compatible padding/query/method defaults, `?ed=N`, `client-version`, `grpc-opts.authority` | `compat` |
-| **SOCKS5 / VLESS enc / XUDP** | Ignored SOCKS5 error reply; 17000 B vlessenc bound; per-process XUDP ID | Enforces SOCKS5 reply code, 16640 B bound, and optional `MIHOMO_XUDP_BASEKEY` | `compat` |
-| **Newer Xray transports** | Not implemented yet | `finalmask`, `Mux.Cool`, `MASQUE`, `XDrive`, `xdns` client support | `full` |
+| Area | Upstream `v1.19.36` | This patchset |
+| :--- | :--- | :--- |
+| **Browser TLS parrots** | `firefox` = Firefox 148; no Chrome 155 | `firefox` = Firefox 158 (with 240B GREASE ECH + X25519MLKEM768); adds `chrome155` |
+| **P-256 key-share & zstd CVE** | Drops P-256 private key; `klauspost/compress v1.17.9` | Keeps every classical key share; bumps `klauspost/compress` to `v1.20.4` (`GHSA-fpmh-frq8-7rj8`) |
+| **XTLS Vision padding** | Unpadded inner ClientHello ≥ 900 B (exposes PQ ClientHello size) | Supports Xray's `testseed` padding law and waits for whole TLS records before direct copy |
+| **XHTTP / HTTPUpgrade / gRPC / REALITY parity** | Minor option & header mismatches with Xray-core 26.12.22 | Xray-compatible padding/query/method defaults, `?ed=N`, `client-version`, `grpc-opts.authority` |
+| **Dead nodes in groups** | With little traffic a group stays on a dead node until the next scheduled test | Two timed-out dials in a row make the group test its nodes |
+| **SOCKS5 / VLESS enc / XUDP** | Ignored SOCKS5 error reply; 17000 B vlessenc bound; per-process XUDP ID | Enforces SOCKS5 reply code, 16640 B bound, and optional `MIHOMO_XUDP_BASEKEY` |
 
-Every fix in `compat` and `full` is tested against a real `ghcr.io/xtls/xray-core:26.12.22` binary in `xraytest/` on every push (`.github/workflows/oviron-test.yml`).
+The interoperability fixes are tested against a real `ghcr.io/xtls/xray-core:26.12.22` binary in `xraytest/` on every push (`.github/workflows/oviron-test.yml`).
 
 ## Upstream Convergence Policy
 
 - **No permanent divergence:** patches are never stacked into a custom fork identity; module structure and config syntax stay compatible with upstream `MetaCubeX/mihomo`.
-- **Drop-on-rebase:** on every new upstream release tag `vNEW`, branches are rebased bottom-up (`utls` → `compat` → `full`), and any patch already landed in upstream is removed.
-- **Release naming:** tags follow `v<upstream>-<layer>.<n>` (for example `v1.19.36-compat.1`), with `mihomo-linux-arm64-<tag>.gz`, `mihomo-darwin-arm64-<tag>.gz`, and `SHA256SUMS`.
+- **Drop-on-rebase:** on every new upstream release tag `vNEW`, the branch is rebased onto it, and any patch already landed in upstream is removed.
+- **Release naming:** tags follow `v<upstream>-oviron.<n>` (for example `v1.19.36-oviron.6`), with `mihomo-linux-arm64-<tag>.gz`, `mihomo-darwin-arm64-<tag>.gz`, and `SHA256SUMS`.
 - **Upstream docs & bug reports:** for general mihomo documentation see [wiki.metacubex.one](https://wiki.metacubex.one/) and [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo).
 
 ## Flint Ecosystem
 
 ```mermaid
 flowchart LR
-  FD["<b>oviron/flint</b><br/>macOS · Windows"] --> MH
+  FD["<b>oviron/flint</b><br/>macOS · Windows · Linux"] --> MH
   FA["<b>oviron/flint-android</b><br/>Android app"] --> LM["<b>oviron/libmihomo-android</b><br/>Android JNI .aar"]
-  LM -. "stable: upstream" .-> UP["MetaCubeX/mihomo"]
-  LM -. "compat/full builds" .-> MH["<b>oviron/mihomo</b><br/>temporary patchset"]
+  LM --> MH["<b>oviron/mihomo</b><br/>temporary patchset"]
   MH --> UT["<b>oviron/utls</b><br/>temporary patchset"]
-  MH -. "rebased onto" .-> UP
+  MH -. "rebased onto" .-> UP["MetaCubeX/mihomo"]
 ```
 
 | Repository | Role | Lifecycle |
@@ -77,7 +70,7 @@ flowchart LR
 | **[oviron/flint](https://github.com/oviron/flint)** | Native desktop client (macOS AppKit, Windows WPF) | Standalone app |
 | **[oviron/flint-android](https://github.com/oviron/flint-android)** | Android client (Flutter + Kotlin Material 3) | Standalone app |
 | **[oviron/libmihomo-android](https://github.com/oviron/libmihomo-android)** | Standalone Android JNI `.aar` library wrapping mihomo | Standalone library |
-| **[oviron/mihomo](https://github.com/oviron/mihomo)** | Layered patchset on `MetaCubeX/mihomo` (`utls` / `compat` / `full`) | Temporary upstream bridge |
+| **[oviron/mihomo](https://github.com/oviron/mihomo)** | Patchset on `MetaCubeX/mihomo` | Temporary upstream bridge |
 | **[oviron/utls](https://github.com/oviron/utls)** | Firefox 158, Chrome 155, P-256 key-share & zstd CVE fixes | Temporary upstream bridge |
 
 ## License
