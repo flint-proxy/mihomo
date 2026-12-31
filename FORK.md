@@ -92,8 +92,9 @@ the one of upstream. An option of this fork, not sent upstream.
   `?query` in `path` goes into the query. An old mihomo and the fork no longer
   match when those keys are left empty with the data placed in headers or
   cookies. Open upstream from others: MetaCubeX/mihomo#3645 and #3647 (padding
-  defaults), #3318 (query). The data key and the upper case are sent upstream:
-  MetaCubeX/mihomo#3726.
+  defaults), #3318 (query). Upstream closed MetaCubeX/mihomo#3726, the data key
+  and the upper case, without a comment, so they stay here. The upstream way is
+  to set `uplink-data-key` and write `uplink-http-method` in upper case.
 - HTTPUpgrade: `?ed=N` in the path of `v2ray-http-upgrade` turns on fast open
   instead of a WebSocket header the server does not read. Upstream closed
   MetaCubeX/mihomo#3723 without a comment, so it stays here: a `vless://` link
@@ -151,8 +152,9 @@ the one of upstream. An option of this fork, not sent upstream.
   and the group waited for the next `interval`. Here two failures of a node in a
   row, more than `timeout` and at most 10 s apart, are enough; during a longer
   outage the next tests wait for `max-failed-times` failures. A TCP connection
-  through the node ends the row. A UDP dial counts when it times out. Sent
-  upstream for TCP dials: MetaCubeX/mihomo#3727.
+  through the node ends the row. A UDP dial counts when it times out. Upstream
+  closed MetaCubeX/mihomo#3727, the same for TCP dials, without a comment, so it
+  stays here.
 - `MIHOMO_XUDP_BASEKEY`, an environment variable with 32 random bytes in
   unpadded URL-safe base64, the format of Xray's `XRAY_XUDP_BASEKEY`. With it
   the XUDP GlobalID is a keyed BLAKE3 hash of the client address, as in Xray,
