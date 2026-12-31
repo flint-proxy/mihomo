@@ -38,14 +38,5 @@ func (c *Config) applyXrayDefaults() {
 	if c.XPaddingMethod == "" {
 		c.XPaddingMethod = string(PaddingMethodRepeatX)
 	}
-	if c.UplinkDataKey == "" {
-		switch c.UplinkDataPlacement {
-		case PlacementCookie:
-			c.UplinkDataKey = "x_data"
-		case PlacementHeader, PlacementAuto:
-			c.UplinkDataKey = "X-Data"
-		}
-	}
-	c.UplinkHTTPMethod = strings.ToUpper(c.UplinkHTTPMethod)
 	c.DownloadConfig.applyXrayDefaults()
 }

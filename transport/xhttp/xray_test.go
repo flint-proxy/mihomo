@@ -44,22 +44,16 @@ func TestPathWithQuery(t *testing.T) {
 }
 
 func TestXrayDefaults(t *testing.T) {
-	download := &Config{UplinkDataPlacement: PlacementCookie}
-	c := &Config{UplinkDataPlacement: PlacementHeader, UplinkHTTPMethod: "put", DownloadConfig: download}
+	download := &Config{}
+	c := &Config{DownloadConfig: download}
 	c.applyXrayDefaults()
 	assert.Equal(t, "x_padding", c.XPaddingKey)
 	assert.Equal(t, "X-Padding", c.XPaddingHeader)
 	assert.Equal(t, PlacementQueryInHeader, c.XPaddingPlacement)
 	assert.Equal(t, "repeat-x", c.XPaddingMethod)
-	assert.Equal(t, "X-Data", c.UplinkDataKey)
-	assert.Equal(t, "PUT", c.UplinkHTTPMethod)
-	assert.Equal(t, "x_data", download.UplinkDataKey)
+	assert.Equal(t, "x_padding", download.XPaddingKey)
 
-	c = &Config{XPaddingKey: "k", XPaddingHeader: "H", XPaddingPlacement: PlacementCookie, XPaddingMethod: "tokenish", UplinkDataKey: "D"}
+	c = &Config{XPaddingKey: "k", XPaddingHeader: "H", XPaddingPlacement: PlacementCookie, XPaddingMethod: "tokenish"}
 	c.applyXrayDefaults()
-	assert.Equal(t, Config{XPaddingKey: "k", XPaddingHeader: "H", XPaddingPlacement: PlacementCookie, XPaddingMethod: "tokenish", UplinkDataKey: "D"}, *c)
-
-	c = &Config{} // data in the body needs no key
-	c.applyXrayDefaults()
-	assert.Equal(t, "", c.UplinkDataKey)
+	assert.Equal(t, Config{XPaddingKey: "k", XPaddingHeader: "H", XPaddingPlacement: PlacementCookie, XPaddingMethod: "tokenish"}, *c)
 }
