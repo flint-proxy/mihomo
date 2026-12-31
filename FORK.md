@@ -25,8 +25,6 @@ flint-proxy/utls also carries bug fixes from open uTLS pull requests (the TLS 1.
 Certificate transcript, ECH rejection checked against the public name, key
 share private keys dropped after the handshake, the close of a REALITY
 fallback target passed on, and more), listed in its `FORK.md`.
-flint-proxy/utls also requires `golang.org/x/crypto` v0.55.0, which brings newer
-`golang.org/x/net`, `x/sys` and `x/sync` with it.
 The `go` line of this module is 1.26, where upstream has 1.20, so the runtime
 GODEBUG defaults (timers, TLS, x509, net/http) are those of Go 1.26; `go.mod`
 also names the TLS and x509 ones it relies on.
@@ -167,9 +165,10 @@ the one of upstream. An option of this fork, not sent upstream.
   the ID is seeded per process. Use a different key on every installation. An
   option of this fork, not sent upstream.
 
-## Fixes from open upstream pull requests
+## Fixes from upstream pull requests
 
-Picked with their authors, each commit names its pull request. What is added
+Picked with their authors, each commit names its pull request.
+They are open unless noted. What is added
 here to #3087, #3108, #2836, #3323, #3201, #3660 and #3720 is offered to their
 authors in the pull requests:
 
@@ -188,7 +187,7 @@ authors in the pull requests:
 - MetaCubeX/mihomo#3588: a group's dial failure after the failure window
   expired starts a new window and counts as its first failure.
 - MetaCubeX/mihomo#3585: a runtime `dialer-proxy` cycle fails instead of
-  recursing.
+  recursing. Closed upstream without a comment, so it stays here.
 - MetaCubeX/mihomo#3593: a group no longer holds its failure lock through a
   health check, and its failure counter has no data race.
 - MetaCubeX/mihomo#3108: with `authentication` the SOCKS5 inbound relays UDP
@@ -218,8 +217,8 @@ authors in the pull requests:
   boundary.
 - MetaCubeX/mihomo#3687: a MASQUE (WARP) tunnel that reconnects no longer loses
   its first packet to the reader of the closed tunnel, which also stayed behind
-  (with a regression test). Here the one reader also survives an error of the
-  IP stack, and a packet taken by a closing tunnel goes to the next one.
+  (with a regression test). Upstream has its own fix after v1.19.36, commit
+  943c31fa. Here the one reader also survives an error of the IP stack, and a packet taken by a closing tunnel goes to the next one.
 - MetaCubeX/mihomo#3323: an invalid `filter` or `exclude-filter` of a group is
   a config error, not a panic. Here the health check also keeps the spaces of
   a filter: one that ends in an escaped space panicked there.
@@ -270,12 +269,6 @@ an earlier release lacks.
 `.github/workflows/flint-test.yml` runs the tests on every push. The upstream
 workflows are disabled in this repository.
 
-Until December 2026 the fork was three branches with releases of their own:
-`utls` (the fingerprints alone), `compat` and `full` (`compat` and the client
-side of Finalmask, Mux.Cool, MASQUE over Xray, XDRIVE and reverse). `compat` is
-what went on: `v1.19.36-flint.1` follows `v1.19.36-compat.5`. The old tags and
-releases stay; `v1.19.36-full.5` is the last of `full`.
-
 ## New upstream release
 
 ```sh
@@ -306,4 +299,4 @@ docker run --rm -v "$PWD":/src -v /tmp/xraybin:/xray:ro -e XRAY_BIN=/xray/xray \
 
 Some of its cases are known gaps: what an Xray-core server offers and mihomo
 does not speak. They are expected to fail.
-`.github/workflows/flint-test.yml` runs the same on every push.
+`.github/workflows/flint-test.yml` runs these and all other tests on every push.

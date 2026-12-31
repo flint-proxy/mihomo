@@ -45,13 +45,13 @@ Releases are tagged `v<upstream>-flint.<n>`: the upstream version, then our buil
 | **Dead nodes in groups** | With little traffic a group stays on a dead node until the next scheduled test | Two timed-out dials in a row make the group test its nodes |
 | **SOCKS5 / VLESS enc / XUDP** | Ignored SOCKS5 error reply; 17000 B vlessenc bound; per-process XUDP ID | Enforces SOCKS5 reply code, 16640 B bound, and optional `MIHOMO_XUDP_BASEKEY` |
 
-The interoperability fixes are tested against a real `ghcr.io/xtls/xray-core:26.12.31` binary in `xraytest/` on every push (`.github/workflows/flint-test.yml`).
+The interoperability fixes are tested against a real Xray-core 26.12.31 binary in `xraytest/` on every push (`.github/workflows/flint-test.yml`).
 
 ## Upstream Convergence Policy
 
 - **No permanent divergence:** patches are never stacked into a custom fork identity; module structure and config syntax stay compatible with upstream `MetaCubeX/mihomo`.
 - **Drop-on-rebase:** on every new upstream release tag `vNEW`, the branch is rebased onto it, and any patch already landed in upstream is removed.
-- **Release naming:** tags follow `v<upstream>-flint.<n>` (for example `v1.19.36-flint.1`), with `mihomo-linux-arm64-<tag>.gz`, `mihomo-darwin-arm64-<tag>.gz`, and `SHA256SUMS`.
+- **Release naming:** tags follow `v<upstream>-flint.<n>` (for example `v1.19.36-flint.1`), with gzipped binaries for Linux (`arm64`, `amd64-compatible`, `armv7`, `mipsle` and `mips`, the last two in `softfloat` and `hardfloat`) and macOS (`arm64`), named `mihomo-<system>-<arch>-<tag>.gz`, and `SHA256SUMS`.
 - **Upstream docs & bug reports:** for general mihomo documentation see [wiki.metacubex.one](https://wiki.metacubex.one/) and [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo).
 
 ## Flint Ecosystem

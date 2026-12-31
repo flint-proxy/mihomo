@@ -9,7 +9,7 @@
 <p>
   <a href="https://github.com/flint-proxy/mihomo/releases/latest"><img src="https://img.shields.io/github/v/release/flint-proxy/mihomo?style=flat-square&color=FF6B00&logo=github" alt="Последний релиз"></a>
   <a href="https://github.com/flint-proxy/mihomo/actions/workflows/flint-test.yml"><img src="https://img.shields.io/github/actions/workflow/status/flint-proxy/mihomo/flint-test.yml?branch=compat&style=flat-square&logo=githubactions&logoColor=white&label=compat%20tests" alt="Тесты"></a>
-  <a href="https://github.com/MetaCubeX/mihomo/releases/tag/v1.19.35"><img src="https://img.shields.io/badge/upstream%20base-MetaCubeX%2Fmihomo%20v1.19.35-162B3D?style=flat-square" alt="База апстрима"></a>
+  <a href="https://github.com/MetaCubeX/mihomo/releases/tag/v1.19.36"><img src="https://img.shields.io/badge/upstream%20base-MetaCubeX%2Fmihomo%20v1.19.36-162B3D?style=flat-square" alt="База апстрима"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/flint-proxy/mihomo?style=flat-square&color=2B6CB0" alt="Лицензия GPL-3.0"></a>
 </p>
 
@@ -45,13 +45,13 @@
 | **Мёртвые узлы в группах** | При редком трафике группа стоит на мёртвом узле до плановой проверки | Два таймаута подряд запускают проверку узлов |
 | **SOCKS5 / VLESS enc / XUDP** | Игнорирует код отказа SOCKS5; лимит 17000 Б; XUDP ID на процесс | Проверка кода ответа SOCKS5, лимит 16640 Б, переменная `MIHOMO_XUDP_BASEKEY` |
 
-Исправления совместимости на каждый пуш проверяются интеграционными тестами `xraytest/` против реального `ghcr.io/xtls/xray-core:26.12.31`.
+Исправления совместимости на каждый пуш проверяются интеграционными тестами `xraytest/` против реального Xray-core 26.12.31.
 
 ## Политика возврата к апстриму
 
 - **Без долгосрочного расхождения:** структура модулей и формат конфига остаются совместимыми с апстримом `MetaCubeX/mihomo`.
 - **Сброс патчей при ребейзе:** на каждый новый тег апстрима ветка перебазируется на него, а патчи, уже попавшие в апстрим, удаляются.
-- **Теги релизов:** `v<апстрим>-flint.<n>` (например `v1.19.36-flint.1`), бинарники `linux-arm64` и `darwin-arm64` с `SHA256SUMS`.
+- **Теги релизов:** `v<апстрим>-flint.<n>` (например `v1.19.36-flint.1`), сжатые бинарники `mihomo-<система>-<архитектура>-<тег>.gz` для Linux (`arm64`, `amd64-compatible`, `armv7`, `mipsle` и `mips`, два последних в `softfloat` и `hardfloat`) и macOS (`arm64`) с `SHA256SUMS`.
 - **Общая документация mihomo:** см. [wiki.metacubex.one](https://wiki.metacubex.one/) и [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo).
 
 ## Экосистема Flint
