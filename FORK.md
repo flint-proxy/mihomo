@@ -165,8 +165,8 @@ the one of upstream. An option of this fork, not sent upstream.
 ## Fixes from open upstream pull requests
 
 Picked with their authors, each commit names its pull request. What is added
-here to #3087, #3108, #2836, #3323, #3201 and #3660 is offered to their authors
-in the pull requests:
+here to #3087, #3108, #2836, #3323, #3201, #3660 and #3720 is offered to their
+authors in the pull requests:
 
 - MetaCubeX/mihomo#3212: a closed gRPC (`gun`) conn cancels its stream, also
   one still waiting for response headers (with a regression test).
@@ -194,6 +194,9 @@ in the pull requests:
   associate counts.
 - MetaCubeX/mihomo#3087: UDP from one client socket to several tunnel
   listeners is kept apart, here also in the XUDP GlobalID.
+- MetaCubeX/mihomo#3720: the TProxy listener keeps the DNS (port 53) and the
+  other UDP of one client socket apart, so a rule for one no longer decides for
+  both. Here also in the XUDP GlobalID and in the idle release of #3344.
 - MetaCubeX/mihomo#2836: the check of `geosite.dat` and `geoip.dat` no longer
   loads the `cn` lists and leaves them in memory. Here it also decodes the
   entries, so a broken download does not replace a working database.
