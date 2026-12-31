@@ -17,7 +17,7 @@ import (
 // a block shorter than [0] bytes that belongs to a TLS handshake is padded to
 // [2]..[2]+[1] bytes, any other block gets 0..[3] bytes of padding.
 //
-// Setting it makes the writer follow Xray-core v26.12.22 (proxy/proxy.go
+// Setting it makes the writer follow Xray-core v26.12.31 (proxy/proxy.go
 // VisionWriter) instead of the built-in behaviour: blocks of [0] bytes and
 // more are padded too, and the switch to direct copy happens on a TLS record
 // boundary, wherever the writes cut the records.

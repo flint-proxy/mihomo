@@ -2,7 +2,7 @@
 
 # oviron/mihomo
 
-**Временный набор патчей поверх [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo) для актуальных TLS-отпечатков и совместимости с Xray-core 26.12.22.**
+**Временный набор патчей поверх [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo) для актуальных TLS-отпечатков и совместимости с Xray-core 26.12.31.**
 
 [English](README.md) · **Русский**
 
@@ -24,13 +24,13 @@
 
 > [!IMPORTANT]
 > **Это временный форк-мост, а не постоянная замена апстрима.**
-> Он существует только пока [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo) отстаёт по конкретным актуальным фичам для работы с серверами `Xray-core 26.12.22` и свежими TLS-отпечатками браузеров. Он ребейзится на новые теги апстрима, а отдельные патчи **удаляются сразу, как только аналоги принимаются в апстрим**.
+> Он существует только пока [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo) отстаёт по конкретным актуальным фичам для работы с серверами `Xray-core 26.12.31` и свежими TLS-отпечатками браузеров. Он ребейзится на новые теги апстрима, а отдельные патчи **удаляются сразу, как только аналоги принимаются в апстрим**.
 
 ---
 
 ## Одна ветка, одна линия выпусков
 
-Ветка `compat` — это тег апстрима плюс все правки ниже: отпечатки [oviron/utls](https://github.com/oviron/utls/blob/oviron/README.ru.md) (Firefox 158, Chrome 155) и исправления совместимости клиента с сервером `Xray-core 26.12.22`. Каждая описана в [FORK.md](FORK.md).
+Ветка `compat` — это тег апстрима плюс все правки ниже: отпечатки [oviron/utls](https://github.com/oviron/utls/blob/oviron/README.ru.md) (Firefox 158, Chrome 155) и исправления совместимости клиента с сервером `Xray-core 26.12.31`. Каждая описана в [FORK.md](FORK.md).
 
 Теги — `v<апстрим>-flint.<n>`: версия апстрима, затем номер нашей сборки на ней. Это ядро [oviron/flint](https://github.com/oviron/flint/blob/main/README.ru.md) и, через [oviron/libmihomo-android](https://github.com/oviron/libmihomo-android/blob/main/README.ru.md), [oviron/flint-android](https://github.com/oviron/flint-android/blob/main/README.ru.md).
 
@@ -41,11 +41,11 @@
 | **TLS-отпечатки браузеров** | `firefox` = Firefox 148; нет Chrome 155 | `firefox` = Firefox 158 (с 240-байтным GREASE ECH и X25519MLKEM768); добавлен `chrome155` |
 | **P-256 key share и zstd CVE** | Теряет приватный ключ P-256; `klauspost/compress v1.17.9` | Сохраняет все классические key share; обновлён `klauspost/compress` до `v1.20.4` (`GHSA-fpmh-frq8-7rj8`) |
 | **Паддинг XTLS Vision** | Не паддит внутренний ClientHello ≥ 900 Б (выдаёт размер PQ ClientHello) | Поддерживает закон паддинга `testseed` из Xray и ждёт целые TLS-записи перед direct copy |
-| **Совместимость XHTTP / HTTPUpgrade / gRPC / REALITY** | Мелкие расхождения опций и заголовков с Xray-core 26.12.22 | Дефолты XHTTP, `?ed=N`, `client-version`, `grpc-opts.authority` |
+| **Совместимость XHTTP / HTTPUpgrade / gRPC / REALITY** | Мелкие расхождения опций и заголовков с Xray-core 26.12.31 | Дефолты XHTTP, `?ed=N`, `client-version`, `grpc-opts.authority` |
 | **Мёртвые узлы в группах** | При редком трафике группа стоит на мёртвом узле до плановой проверки | Два таймаута подряд запускают проверку узлов |
 | **SOCKS5 / VLESS enc / XUDP** | Игнорирует код отказа SOCKS5; лимит 17000 Б; XUDP ID на процесс | Проверка кода ответа SOCKS5, лимит 16640 Б, переменная `MIHOMO_XUDP_BASEKEY` |
 
-Исправления совместимости на каждый пуш проверяются интеграционными тестами `xraytest/` против реального `ghcr.io/xtls/xray-core:26.12.22`.
+Исправления совместимости на каждый пуш проверяются интеграционными тестами `xraytest/` против реального `ghcr.io/xtls/xray-core:26.12.31`.
 
 ## Политика возврата к апстриму
 

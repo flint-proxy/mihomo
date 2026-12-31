@@ -3,7 +3,7 @@
 Fork of [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo) for clients of
 Xray-core servers: an upstream release plus current browser fingerprints and
 the fixes below, places where mihomo as a client disagreed with an Xray-core
-26.12.22 server or got something wrong. It is one branch, `compat`, and one
+26.12.31 server or got something wrong. It is one branch, `compat`, and one
 line of releases. Everything here is checked against a real Xray-core binary,
 see [Tests](#tests).
 
@@ -49,7 +49,7 @@ REALITY, mihomo strips that key share unless the proxy sets
 
 `chrome155` is the one name the fork adds: Chrome 155 on macOS as
 refraction-networking/utls captured it, the default fingerprint of Xray-core
-v26.12.22. Its BoringSSL GREASE ECH payload length varies per connection like the
+v26.12.31. Its BoringSSL GREASE ECH payload length varies per connection like the
 browser's. `chrome` stays Chrome 133.
 
 The utls key share fix also changes one thing for the unchanged ClientHellos:
@@ -100,7 +100,7 @@ the one of upstream. An option of this fork, not sent upstream.
   MetaCubeX/mihomo#3723 without a comment, so it stays here: a `vless://` link
   with `ed` inside its `path` still gets that header there. The upstream way is
   `v2ray-http-upgrade-fast-open: true` and no `ed` in the path.
-- `reality-opts.client-version: 26.12.22` sets the client version sent to a
+- `reality-opts.client-version: 26.12.31` sets the client version sent to a
   REALITY server, which checks it with `minClientVer` and `maxClientVer`.
   Without the key the version is the one upstream sends. A new option, not sent
   upstream.
@@ -110,7 +110,7 @@ the one of upstream. An option of this fork, not sent upstream.
 ## Smaller fixes
 
 - VLESS `encryption` with 0-RTT keeps the expiry of its ticket on the wall
-  clock, like Xray-core 26.12.22. The monotonic clock stands still while a
+  clock, like Xray-core 26.12.31. The monotonic clock stands still while a
   device sleeps, so a phone went on using tickets the server had dropped and
   the first connection after a sleep failed. Merged upstream after v1.19.36:
   MetaCubeX/mihomo#3722.
@@ -293,7 +293,7 @@ upstream moves to a utls with Firefox 158 and Chrome 155 of its own, the
 `XRAY_BIN` the tests are skipped.
 
 ```sh
-docker create --name x ghcr.io/xtls/xray-core:26.12.22 && docker cp x:/usr/local/bin/xray /tmp/xraybin/xray && docker rm x
+docker create --name x ghcr.io/xtls/xray-core:26.12.31 && docker cp x:/usr/local/bin/xray /tmp/xraybin/xray && docker rm x
 docker run --rm -v "$PWD":/src -v /tmp/xraybin:/xray:ro -e XRAY_BIN=/xray/xray \
   -w /src -e GOFLAGS=-buildvcs=false \
   golang:1.26 go test -tags with_gvisor -count=1 ./xraytest/ ./transport/...

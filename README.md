@@ -2,7 +2,7 @@
 
 # oviron/mihomo
 
-**Temporary patchset on top of [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo) for current TLS fingerprints and Xray-core 26.12.22 interoperability.**
+**Temporary patchset on top of [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo) for current TLS fingerprints and Xray-core 26.12.31 interoperability.**
 
 **English** · [Русский](README.ru.md)
 
@@ -24,13 +24,13 @@
 
 > [!IMPORTANT]
 > **This is a temporary bridge fork, not a permanent replacement for upstream.**
-> It exists solely while [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo) lags behind on specific features needed against current `Xray-core 26.12.22` servers and modern browser TLS ClientHellos. It is rebased onto every new upstream release tag, and individual patches are **dropped as soon as upstream merges equivalents**.
+> It exists solely while [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo) lags behind on specific features needed against current `Xray-core 26.12.31` servers and modern browser TLS ClientHellos. It is rebased onto every new upstream release tag, and individual patches are **dropped as soon as upstream merges equivalents**.
 
 ---
 
 ## One Branch, One Line of Releases
 
-Branch `compat` is an upstream release tag plus every fix below: the fingerprints of [oviron/utls](https://github.com/oviron/utls) (Firefox 158, Chrome 155) and the client-side interoperability fixes against an `Xray-core 26.12.22` server. [FORK.md](FORK.md) describes each of them.
+Branch `compat` is an upstream release tag plus every fix below: the fingerprints of [oviron/utls](https://github.com/oviron/utls) (Firefox 158, Chrome 155) and the client-side interoperability fixes against an `Xray-core 26.12.31` server. [FORK.md](FORK.md) describes each of them.
 
 Releases are tagged `v<upstream>-flint.<n>`: the upstream version, then our build on it. This is the core of [oviron/flint](https://github.com/oviron/flint) and, through [oviron/libmihomo-android](https://github.com/oviron/libmihomo-android), of [oviron/flint-android](https://github.com/oviron/flint-android).
 
@@ -41,11 +41,11 @@ Releases are tagged `v<upstream>-flint.<n>`: the upstream version, then our buil
 | **Browser TLS parrots** | `firefox` = Firefox 148; no Chrome 155 | `firefox` = Firefox 158 (with 240B GREASE ECH + X25519MLKEM768); adds `chrome155` |
 | **P-256 key-share & zstd CVE** | Drops P-256 private key; `klauspost/compress v1.17.9` | Keeps every classical key share; bumps `klauspost/compress` to `v1.20.4` (`GHSA-fpmh-frq8-7rj8`) |
 | **XTLS Vision padding** | Unpadded inner ClientHello ≥ 900 B (exposes PQ ClientHello size) | Supports Xray's `testseed` padding law and waits for whole TLS records before direct copy |
-| **XHTTP / HTTPUpgrade / gRPC / REALITY parity** | Minor option & header mismatches with Xray-core 26.12.22 | Xray-compatible padding/query/method defaults, `?ed=N`, `client-version`, `grpc-opts.authority` |
+| **XHTTP / HTTPUpgrade / gRPC / REALITY parity** | Minor option & header mismatches with Xray-core 26.12.31 | Xray-compatible padding/query/method defaults, `?ed=N`, `client-version`, `grpc-opts.authority` |
 | **Dead nodes in groups** | With little traffic a group stays on a dead node until the next scheduled test | Two timed-out dials in a row make the group test its nodes |
 | **SOCKS5 / VLESS enc / XUDP** | Ignored SOCKS5 error reply; 17000 B vlessenc bound; per-process XUDP ID | Enforces SOCKS5 reply code, 16640 B bound, and optional `MIHOMO_XUDP_BASEKEY` |
 
-The interoperability fixes are tested against a real `ghcr.io/xtls/xray-core:26.12.22` binary in `xraytest/` on every push (`.github/workflows/flint-test.yml`).
+The interoperability fixes are tested against a real `ghcr.io/xtls/xray-core:26.12.31` binary in `xraytest/` on every push (`.github/workflows/flint-test.yml`).
 
 ## Upstream Convergence Policy
 

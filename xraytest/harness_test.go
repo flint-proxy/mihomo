@@ -1,11 +1,11 @@
 // Package xraytest checks mihomo outbounds against a real Xray-core server.
 //
-// The tests start the binary named by XRAY_BIN (Xray-core v26.12.22) as a
+// The tests start the binary named by XRAY_BIN (Xray-core v26.12.31) as a
 // subprocess with a generated config and push traffic through a mihomo
 // outbound into it. Without XRAY_BIN they are skipped. XRAYTEST_LOG=1 prints
 // the Xray debug log of passing tests too.
 //
-//	docker create --name x ghcr.io/xtls/xray-core:26.12.22 && docker cp x:/usr/local/bin/xray /tmp/xray && docker rm x
+//	docker create --name x ghcr.io/xtls/xray-core:26.12.31 && docker cp x:/usr/local/bin/xray /tmp/xray && docker rm x
 //	XRAY_BIN=/tmp/xray go test -tags with_gvisor -count=1 ./xraytest/
 package xraytest
 
@@ -35,7 +35,7 @@ import (
 )
 
 // xrayVersion is the Xray-core release the checks are written against.
-const xrayVersion = "26.12.22"
+const xrayVersion = "26.12.31"
 
 const userUUID = "b831381d-6324-4d53-ad4f-8cda48b30811"
 

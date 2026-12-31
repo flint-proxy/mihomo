@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 env:
-  XRAY_VERSION: v26.12.22
+  XRAY_VERSION: v26.12.31
 
 jobs:
   # what the TUN listener does to the options of Windows interfaces
