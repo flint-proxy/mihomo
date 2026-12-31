@@ -35,17 +35,14 @@ type failureRun struct {
 // failed adds a failure of node and reports whether the group should test its
 // nodes now: at the second failure of a run that has outlasted window, later in
 // the same run only after every maxFailed failures, or a long outage would keep
-// the group testing.
-func (s *slowFailures) failed(node C.Proxy, window time.Duration, maxFailed int) bool {
+// the group testing. While a test is running, which may be past this node, the
+// failure only adds up.
+func (s *slowFailures) failed(node C.Proxy, window time.Duration, maxFailed int, testing bool) bool {
 	s.mux.Lock()
 	defer s.mux.Unlock()
 
 	now := time.Now()
-	for old, run := range s.runs {
-		if now.Sub(run.last) > slowFailureGap {
-			delete(s.runs, old)
-		}
-	}
+	s.expire(now)
 	run := s.runs[node]
 	if run == nil {
 		if s.runs == nil {
@@ -61,7 +58,7 @@ func (s *slowFailures) failed(node C.Proxy, window time.Duration, maxFailed int)
 	if run.tested {
 		needed = max(needed, maxFailed)
 	}
-	if run.count < needed || now.Sub(run.first) <= window {
+	if testing || run.count < needed || now.Sub(run.first) <= window {
 		return false
 	}
 	run.tested = true
@@ -72,7 +69,18 @@ func (s *slowFailures) failed(node C.Proxy, window time.Duration, maxFailed int)
 func (s *slowFailures) connected(node C.Proxy) {
 	s.mux.Lock()
 	delete(s.runs, node)
+	s.expire(time.Now())
 	s.mux.Unlock()
+}
+
+// expire drops the runs that are over, and with them nodes a provider may have
+// replaced since.
+func (s *slowFailures) expire(now time.Time) {
+	for node, run := range s.runs {
+		if now.Sub(run.last) > slowFailureGap {
+			delete(s.runs, node)
+		}
+	}
 }
 
 // onNodeFailed is told of every failed TCP dial, beside onDialFailed.
@@ -85,7 +93,7 @@ func (gb *GroupBase) onNodeFailed(proxy C.Proxy, err error, healthCheck func()) 
 	if errors.Is(err, C.ErrNotSupport) || errors.Is(err, context.Canceled) {
 		return
 	}
-	if gb.slowFailures.failed(proxy, time.Duration(gb.testTimeout)*time.Millisecond, gb.maxFailedTimes) {
+	if gb.slowFailures.failed(proxy, time.Duration(gb.testTimeout)*time.Millisecond, gb.maxFailedTimes, gb.failedTesting.Load()) {
 		log.Warnln("because %s of %s keeps failing, activate health check", proxy.Name(), gb.Name())
 		go healthCheck()
 	}
