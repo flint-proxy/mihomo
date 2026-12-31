@@ -28,6 +28,12 @@ import (
 
 const RealityMaxShortIDLen = 8
 
+// realityClientVersion is the Xray-core version reported without
+// client-version. A server with minClientVer, which Xray-core v26.7.11 and
+// v26.7.28 set to 26.3.27 by themselves, passes an older client on to its
+// cover site.
+var realityClientVersion = [3]byte{26, 12, 31}
+
 type RealityConfig struct {
 	PublicKey *ecdh.PublicKey
 	ShortID   [RealityMaxShortIDLen]byte
@@ -35,7 +41,7 @@ type RealityConfig struct {
 	SupportX25519MLKEM768 bool
 
 	// ClientVersion is what the server compares with its minClientVer and
-	// maxClientVer, 1.8.2 when nil.
+	// maxClientVer, realityClientVersion when nil.
 	ClientVersion *[3]byte
 }
 
@@ -76,12 +82,11 @@ func GetRealityConn(ctx context.Context, conn net.Conn, fingerprint UClientHello
 		binary.BigEndian.PutUint64(hello.SessionId, uint64(ntp.Now().Unix()))
 
 		copy(hello.SessionId[8:], realityConfig.ShortID[:])
-		hello.SessionId[0] = 1
-		hello.SessionId[1] = 8
-		hello.SessionId[2] = 2
+		clientVersion := realityClientVersion
 		if realityConfig.ClientVersion != nil {
-			copy(hello.SessionId, realityConfig.ClientVersion[:])
+			clientVersion = *realityConfig.ClientVersion
 		}
+		copy(hello.SessionId, clientVersion[:])
 
 		//log.Debugln("REALITY hello.sessionId[:16]: %v", hello.SessionId[:16])
 

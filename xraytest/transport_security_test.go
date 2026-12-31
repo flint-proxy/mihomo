@@ -42,7 +42,22 @@ func TestTransportREALITY(t *testing.T) {
 			name:   "min-client-ver-default-version",
 			stream: trRawServer(withOpt(`,"minClientVer":"26.3.27"`)),
 			client: trRealityClient,
-			gap:    "by design: the reported version stays 1.8.2 unless client-version is set",
+		},
+		{
+			name:   "min-client-ver-old-version",
+			stream: trRawServer(withOpt(`,"minClientVer":"26.3.27"`)),
+			client: trRealityClient + "  client-version: 1.8.2\n",
+			gap:    "not a gap: the server refuses an older client",
+		},
+		{
+			name:   "no-min-client-ver-old-version",
+			stream: trRawServer(trRealityServer),
+			client: trRealityClient + "  client-version: 1.8.2\n",
+		},
+		{
+			name:   "max-client-ver-old-version",
+			stream: trRawServer(withOpt(`,"maxClientVer":"25.12.31"`)),
+			client: trRealityClient + "  client-version: 1.8.2\n",
 		},
 		{
 			name:   "max-client-ver",

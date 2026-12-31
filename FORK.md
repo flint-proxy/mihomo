@@ -100,8 +100,12 @@ the one of upstream. An option of this fork, not sent upstream.
   `v2ray-http-upgrade-fast-open: true` and no `ed` in the path.
 - `reality-opts.client-version: 26.12.31` sets the client version sent to a
   REALITY server, which checks it with `minClientVer` and `maxClientVer`.
-  Without the key the version is the one upstream sends. A new option, not sent
-  upstream.
+  Without the key the version is 26.12.31, where upstream sends 1.8.2: a server
+  with `minClientVer`, which Xray-core v26.7.11 and v26.7.28 set to 26.3.27 by
+  themselves, passes 1.8.2 on to its cover site. A server with a `maxClientVer`
+  below 26.12.31 needs the key. Upstream does not want it: it closed the same
+  change (MetaCubeX/mihomo#3070, #3458), an option for it (#3069, #3094) and
+  the reports (#2967 as wontfix).
 - `grpc-opts.authority` sets `:authority` apart from the SNI. A new option, not
   sent upstream.
 
