@@ -67,6 +67,15 @@ func newCachefilePool(t *testing.T, cache *cachefile.CacheFile, ipnet netip.Pref
 	return pool
 }
 
+// putWithoutState maps host to the next address the way older versions did:
+// the allocation state stays in memory until StoreState
+func putWithoutState(pool *Pool, host string) netip.Addr {
+	pool.offset = pool.offset.Next()
+	pool.store.PutByIP(pool.offset, host)
+	pool.store.PutByHost(host, pool.offset)
+	return pool.offset
+}
+
 func TestPool_Basic(t *testing.T) {
 	ipnet := netip.MustParsePrefix("192.168.0.0/28")
 	pools, tempfile, err := createPools(Options{
@@ -261,6 +270,44 @@ func TestPool_CloneKeepsAllocationState(t *testing.T) {
 	assert.Equal(t, "foo.com", host)
 }
 
+func TestPool_RestoreKeepsAllocationState(t *testing.T) {
+	for _, prefix := range []string{"198.18.0.1/29", "fdfe:dcba:9876::1/125"} {
+		options := Options{IPNet: netip.MustParsePrefix(prefix)}
+		pool, path, err := createCachefileStore(options)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer os.Remove(path)
+		defer pool.store.(*cachefileStore).cache.Close()
+
+		restart := func() {
+			next, _ := New(options)
+			next.store = pool.store
+			next.restoreState()
+			pool = next
+		}
+
+		foo := pool.Lookup("foo.com")
+		restart()
+		host, ok := pool.LookBack(foo)
+		assert.True(t, ok)
+		assert.Equal(t, "foo.com", host)
+
+		pool.StoreState()
+		pool.store.PutByIP(foo, "key-offset-fake-ip")
+		bar := pool.Lookup("key-offset-fake-ip")
+		assert.Equal(t, foo.Next(), bar)
+		restart()
+		assert.Equal(t, bar.Next(), pool.Lookup("baz.com"))
+		assert.Equal(t, foo, pool.Lookup("qux.com"))
+		restart()
+		assert.True(t, pool.cycle)
+		ip, ok := pool.store.GetByHost("key-offset-fake-ip")
+		assert.True(t, ok)
+		assert.Equal(t, bar, ip)
+	}
+}
+
 func TestPool_Error(t *testing.T) {
 	ipnet := netip.MustParsePrefix("192.168.0.1/31")
 	_, err := New(Options{
@@ -335,9 +382,9 @@ func TestPool_CloneKeepsCachefileMappings(t *testing.T) {
 	ipnet := netip.MustParsePrefix("192.168.0.1/24")
 	cache := createSharedCachefile(t)
 
-	// no offset is stored until shutdown, so the file holds mappings without one
+	// a file of an older version can hold mappings without an offset
 	pool := newCachefilePool(t, cache, ipnet)
-	foo := pool.Lookup("foo.com")
+	foo := putWithoutState(pool, "foo.com")
 
 	// a reload builds the new pool while the old one is still serving
 	newPool := newCachefilePool(t, cache, ipnet)
@@ -415,8 +462,8 @@ func TestPool_StaleCachefileIsFlushedBeforeUse(t *testing.T) {
 	for name, build := range cases {
 		t.Run(name, func(t *testing.T) {
 			cache := createSharedCachefile(t)
-			// a previous run that did not store its offset
-			stale := newCachefilePool(t, cache, ipnet).Lookup("foo.com")
+			// a run of an older version that did not store its offset
+			stale := putWithoutState(newCachefilePool(t, cache, ipnet), "foo.com")
 
 			pool := build(t, cache)
 			assert.False(t, pool.Exist(stale))

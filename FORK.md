@@ -178,6 +178,10 @@ authors in the pull requests:
   proxy after a provider refresh and fails over again.
 - MetaCubeX/mihomo#3313: a reload with `store-fake-ip: true` no longer empties
   the cache file the running pool still uses.
+- MetaCubeX/mihomo#3733: with `store-fake-ip: true` the allocation state is
+  saved together with each fake IP, not only on a clean shutdown. After a crash
+  or a kill the pool dropped its mappings or gave an address a client still uses
+  to another domain. Here it sits on top of #3313.
 - MetaCubeX/mihomo#3271: a reload or provider update closes the old WireGuard
   (and AmneziaWG) device when its replacement starts.
 - MetaCubeX/mihomo#3344: idle TProxy UDP local conns are released, so their
