@@ -95,8 +95,10 @@ the one of upstream. An option of this fork, not sent upstream.
   defaults), #3318 (query). The data key and the upper case are sent upstream:
   MetaCubeX/mihomo#3726.
 - HTTPUpgrade: `?ed=N` in the path of `v2ray-http-upgrade` turns on fast open
-  instead of a WebSocket header the server does not read. Sent upstream:
-  MetaCubeX/mihomo#3723.
+  instead of a WebSocket header the server does not read. Upstream closed
+  MetaCubeX/mihomo#3723 without a comment, so it stays here: a `vless://` link
+  with `ed` inside its `path` still gets that header there. The upstream way is
+  `v2ray-http-upgrade-fast-open: true` and no `ed` in the path.
 - `reality-opts.client-version: 26.12.22` sets the client version sent to a
   REALITY server, which checks it with `minClientVer` and `maxClientVer`.
   Without the key the version is the one upstream sends. A new option, not sent
