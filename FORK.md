@@ -113,8 +113,9 @@ the one of upstream. An option of this fork, not sent upstream.
   the first connection after a sleep failed. Merged upstream after v1.19.36:
   MetaCubeX/mihomo#3722.
 - The selected node of `select` and `url-test` groups has no data race between
-  the API and connections. Sent upstream: MetaCubeX/mihomo#3721. `fallback` still
-  has one, MetaCubeX/mihomo#3697 locks it.
+  the API and connections. Sent upstream: MetaCubeX/mihomo#3721, without the
+  test, which stays here. `fallback` still has one, MetaCubeX/mihomo#3697 locks
+  it.
 - A failed VLESS, VMess or Trojan dial keeps the cause of its error, which the
   group check below needs. Not sent on its own: with the cause the tunnel stops
   retrying when the name of a server does not resolve, and a group gets no second
@@ -132,7 +133,8 @@ the one of upstream. An option of this fork, not sent upstream.
   are of that browser too, like Xray-core 26.12.31: a Firefox ClientHello came
   with the `User-Agent` and `Sec-CH-UA` of Chrome. Not for `alpn: [h3]`, where
   the fingerprint is not used. The headers of Firefox lose `DNT` and `Priority`,
-  which it does not send with a fetch. Sent upstream: MetaCubeX/mihomo#3730.
+  which it does not send with a fetch. Sent upstream: MetaCubeX/mihomo#3730,
+  without the tests, which stay here.
 - A connection with a `client-fingerprint` sends full-size TLS records from
   the start, as browsers do, REALITY included. The small records Go begins a
   connection with gave it away. Not sent: upstream already has a private report
