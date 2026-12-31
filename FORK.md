@@ -130,6 +130,11 @@ the one of upstream. An option of this fork, not sent upstream.
   old count was some ten versions behind by December. The `User-Agent` of Edge
   has the space it lacked. Merged upstream after v1.19.36:
   MetaCubeX/mihomo#3725.
+- With `client-fingerprint` of Firefox or Safari the default headers of XHTTP
+  are of that browser too, like Xray-core 26.12.31: a Firefox ClientHello came
+  with the `User-Agent` and `Sec-CH-UA` of Chrome. Not for `alpn: [h3]`, where
+  the fingerprint is not used. The headers of Firefox lose `DNT` and `Priority`,
+  which it does not send with a fetch. Sent upstream: MetaCubeX/mihomo#3730.
 - A connection with a `client-fingerprint` sends full-size TLS records from
   the start, as browsers do, REALITY included. The small records Go begins a
   connection with gave it away. Not sent: upstream already has a private report

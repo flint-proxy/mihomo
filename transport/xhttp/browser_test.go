@@ -17,3 +17,18 @@ func TestTwoWeekVersion(t *testing.T) {
 	require.Equal(t, 153, twoWeekVersion(153, chrome, chrome, 0.5))
 	require.Equal(t, 153, twoWeekVersion(153, chrome, date(1970, 1, 1), 0.5)) // no clock
 }
+
+func TestDefaultUserAgent(t *testing.T) {
+	header := (&Config{DefaultUserAgent: "firefox"}).GetRequestHeader()
+	require.Equal(t, FirefoxUA, header.Get("User-Agent"))
+	require.Equal(t, "en-US,en;q=0.9", header.Get("Accept-Language"))
+	for _, name := range []string{"DNT", "Priority", "Sec-CH-UA"} { // Firefox does not send them with a fetch
+		require.NotContains(t, header, name)
+	}
+
+	require.Equal(t, SafariUA, (&Config{DefaultUserAgent: "safari"}).GetRequestHeader().Get("User-Agent"))
+	require.Equal(t, ChromeUA, (&Config{}).GetRequestHeader().Get("User-Agent"))
+
+	custom := &Config{Headers: map[string]string{"user-agent": "custom"}, DefaultUserAgent: "firefox"}
+	require.Equal(t, "custom", custom.GetRequestHeader().Get("User-Agent"))
+}
