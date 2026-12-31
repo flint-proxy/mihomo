@@ -92,7 +92,8 @@ the one of upstream. An option of this fork, not sent upstream.
   `?query` in `path` goes into the query. An old mihomo and the fork no longer
   match when those keys are left empty with the data placed in headers or
   cookies. Open upstream from others: MetaCubeX/mihomo#3645 and #3647 (padding
-  defaults), #3318 (query). The data key and the upper case are not sent yet.
+  defaults), #3318 (query). The data key and the upper case are sent upstream:
+  MetaCubeX/mihomo#3726.
 - HTTPUpgrade: `?ed=N` in the path of `v2ray-http-upgrade` turns on fast open
   instead of a WebSocket header the server does not read. Sent upstream:
   MetaCubeX/mihomo#3723.
