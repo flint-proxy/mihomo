@@ -79,7 +79,7 @@ require (
 // lastest version compatible with golang1.20
 require (
 	github.com/insomniacslk/dhcp v0.0.0-20250109001534-8abf58130905
-	github.com/klauspost/compress v1.20.4 // from oviron/utls: GHSA-fpmh-frq8-7rj8, needs go 1.25
+	github.com/klauspost/compress v1.20.4 // from flint-proxy/utls: GHSA-fpmh-frq8-7rj8, needs go 1.25
 	github.com/mdlayher/netlink v1.7.2
 	github.com/miekg/dns v1.1.63
 	github.com/oschwald/maxminddb-golang v1.12.0
@@ -167,4 +167,4 @@ require (
 // for https://github.com/golang/protobuf/issues/1704
 replace google.golang.org/protobuf => github.com/metacubex/protobuf-go v0.0.0-20260306035419-7ceee0674686
 
-replace github.com/metacubex/utls => github.com/oviron/utls v1.9.0-oviron.6
+replace github.com/metacubex/utls => github.com/flint-proxy/utls v1.9.0-oviron.6
