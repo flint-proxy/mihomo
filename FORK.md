@@ -148,8 +148,8 @@ the one of upstream. An option of this fork, not sent upstream.
   and the group waited for the next `interval`. Here two failures of a node in a
   row, more than `timeout` and at most 10 s apart, are enough; during a longer
   outage the next tests wait for `max-failed-times` failures. A TCP connection
-  through the node ends the row. A UDP dial counts when it times out. Not sent
-  upstream yet.
+  through the node ends the row. A UDP dial counts when it times out. Sent
+  upstream for TCP dials: MetaCubeX/mihomo#3727.
 - `MIHOMO_XUDP_BASEKEY`, an environment variable with 32 random bytes in
   unpadded URL-safe base64, the format of Xray's `XRAY_XUDP_BASEKEY`. With it
   the XUDP GlobalID is a keyed BLAKE3 hash of the client address, as in Xray,
