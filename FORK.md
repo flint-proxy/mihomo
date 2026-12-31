@@ -1,4 +1,4 @@
-# oviron/mihomo
+# flint-proxy/mihomo
 
 Fork of [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo) for clients of
 Xray-core servers: an upstream release plus current browser fingerprints and
@@ -13,19 +13,19 @@ transport does not: it goes to upstream.
 ## Fingerprints
 
 `github.com/metacubex/utls` is replaced with
-[oviron/utls](https://github.com/oviron/utls) (MetaCubeX `v1.9.0-alpha.1` plus
+[flint-proxy/utls](https://github.com/flint-proxy/utls) (MetaCubeX `v1.9.0-alpha.1` plus
 a Firefox 158 parrot and Chrome 155 from refraction-networking/utls). See its
 `FORK.md` for the details.
 
-oviron/utls requires `github.com/klauspost/compress` v1.20.4: before v1.20.2 a
+flint-proxy/utls requires `github.com/klauspost/compress` v1.20.4: before v1.20.2 a
 crafted zstd-compressed certificate panics the decoder on its own goroutine and
 takes the process down
 ([GHSA-fpmh-frq8-7rj8](https://github.com/klauspost/compress/security/advisories/GHSA-fpmh-frq8-7rj8)).
-oviron/utls also carries bug fixes from open uTLS pull requests (the TLS 1.3
+flint-proxy/utls also carries bug fixes from open uTLS pull requests (the TLS 1.3
 Certificate transcript, ECH rejection checked against the public name, key
 share private keys dropped after the handshake, the close of a REALITY
 fallback target passed on, and more), listed in its `FORK.md`.
-oviron/utls also requires `golang.org/x/crypto` v0.55.0, which brings newer
+flint-proxy/utls also requires `golang.org/x/crypto` v0.55.0, which brings newer
 `golang.org/x/net`, `x/sys` and `x/sync` with it.
 The `go` line of this module is 1.26, where upstream has 1.20, so the runtime
 GODEBUG defaults (timers, TLS, x509, net/http) are those of Go 1.26; `go.mod`

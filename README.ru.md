@@ -1,16 +1,16 @@
 <div align="center">
 
-# oviron/mihomo
+<a href="https://github.com/flint-proxy"><img src="https://raw.githubusercontent.com/flint-proxy/.github/main/brand/banner-mihomo.jpg" alt="mihomo для Flint: релизы апстрима с отпечатками свежих браузеров" width="100%"></a>
 
 **Временный набор патчей поверх [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo) для актуальных TLS-отпечатков и совместимости с Xray-core 26.12.31.**
 
 [English](README.md) · **Русский**
 
 <p>
-  <a href="https://github.com/oviron/mihomo/releases/latest"><img src="https://img.shields.io/github/v/release/oviron/mihomo?style=flat-square&color=FF6B00&logo=github" alt="Последний релиз"></a>
-  <a href="https://github.com/oviron/mihomo/actions/workflows/flint-test.yml"><img src="https://img.shields.io/github/actions/workflow/status/oviron/mihomo/flint-test.yml?branch=compat&style=flat-square&logo=githubactions&logoColor=white&label=compat%20tests" alt="Тесты"></a>
+  <a href="https://github.com/flint-proxy/mihomo/releases/latest"><img src="https://img.shields.io/github/v/release/flint-proxy/mihomo?style=flat-square&color=FF6B00&logo=github" alt="Последний релиз"></a>
+  <a href="https://github.com/flint-proxy/mihomo/actions/workflows/flint-test.yml"><img src="https://img.shields.io/github/actions/workflow/status/flint-proxy/mihomo/flint-test.yml?branch=compat&style=flat-square&logo=githubactions&logoColor=white&label=compat%20tests" alt="Тесты"></a>
   <a href="https://github.com/MetaCubeX/mihomo/releases/tag/v1.19.35"><img src="https://img.shields.io/badge/upstream%20base-MetaCubeX%2Fmihomo%20v1.19.35-162B3D?style=flat-square" alt="База апстрима"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/oviron/mihomo?style=flat-square&color=2B6CB0" alt="Лицензия GPL-3.0"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/flint-proxy/mihomo?style=flat-square&color=2B6CB0" alt="Лицензия GPL-3.0"></a>
 </p>
 
 <p>
@@ -30,9 +30,9 @@
 
 ## Одна ветка, одна линия выпусков
 
-Ветка `compat` — это тег апстрима плюс все правки ниже: отпечатки [oviron/utls](https://github.com/oviron/utls/blob/oviron/README.ru.md) (Firefox 158, Chrome 155) и исправления совместимости клиента с сервером `Xray-core 26.12.31`. Каждая описана в [FORK.md](FORK.md).
+Ветка `compat` — это тег апстрима плюс все правки ниже: отпечатки [flint-proxy/utls](https://github.com/flint-proxy/utls/blob/oviron/README.ru.md) (Firefox 158, Chrome 155) и исправления совместимости клиента с сервером `Xray-core 26.12.31`. Каждая описана в [FORK.md](FORK.md).
 
-Теги — `v<апстрим>-flint.<n>`: версия апстрима, затем номер нашей сборки на ней. Это ядро [oviron/flint](https://github.com/oviron/flint/blob/main/README.ru.md) и, через [oviron/libmihomo-android](https://github.com/oviron/libmihomo-android/blob/main/README.ru.md), [oviron/flint-android](https://github.com/oviron/flint-android/blob/main/README.ru.md).
+Теги — `v<апстрим>-flint.<n>`: версия апстрима, затем номер нашей сборки на ней. Это ядро [flint-proxy/flint](https://github.com/flint-proxy/flint/blob/main/README.ru.md) и, через [flint-proxy/libmihomo-android](https://github.com/flint-proxy/libmihomo-android/blob/main/README.ru.md), [flint-proxy/flint-android](https://github.com/flint-proxy/flint-android/blob/main/README.ru.md).
 
 ## Чего сейчас не хватает в апстриме
 
@@ -56,22 +56,7 @@
 
 ## Экосистема Flint
 
-```mermaid
-flowchart LR
-  FD["<b>oviron/flint</b><br/>macOS · Windows · Linux"] --> MH
-  FA["<b>oviron/flint-android</b><br/>Android-клиент"] --> LM["<b>oviron/libmihomo-android</b><br/>Android JNI .aar"]
-  LM --> MH["<b>oviron/mihomo</b><br/>временные патчи"]
-  MH --> UT["<b>oviron/utls</b><br/>временные патчи"]
-  MH -. "ребейз на теги" .-> UP["MetaCubeX/mihomo"]
-```
-
-| Репозиторий | Роль | Статус |
-| :--- | :--- | :--- |
-| **[oviron/flint](https://github.com/oviron/flint/blob/main/README.ru.md)** | Нативный десктопный клиент (macOS AppKit, Windows WPF, Linux GTK 4) | Самостоятельный продукт |
-| **[oviron/flint-android](https://github.com/oviron/flint-android/blob/main/README.ru.md)** | Android-клиент (Flutter + Kotlin Material 3) | Самостоятельный продукт |
-| **[oviron/libmihomo-android](https://github.com/oviron/libmihomo-android/blob/main/README.ru.md)** | Отдельная Android JNI-библиотека `.aar` поверх mihomo | Самостоятельная библиотека |
-| **[oviron/mihomo](https://github.com/oviron/mihomo/blob/compat/README.ru.md)** | Патчи поверх `MetaCubeX/mihomo` | Временный форк до апстрима |
-| **[oviron/utls](https://github.com/oviron/utls/blob/oviron/README.ru.md)** | Firefox 158, Chrome 155, фикс P-256 key share и zstd CVE | Временный форк до апстрима |
+Часть [Flint](https://github.com/flint-proxy): приложения для macOS, Windows, Linux, Android и роутеров на двух ядрах, mihomo и Concord. Все репозитории и их связи — на [странице организации](https://github.com/flint-proxy#how-the-repositories-fit-together).
 
 ## Лицензия
 
