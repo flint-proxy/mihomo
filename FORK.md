@@ -111,7 +111,7 @@ the one of upstream. An option of this fork, not sent upstream.
 - VLESS `encryption` with 0-RTT keeps the expiry of its ticket on the wall
   clock, like Xray-core 26.12.22. The monotonic clock stands still while a
   device sleeps, so a phone went on using tickets the server had dropped and
-  the first connection after a sleep failed. Sent upstream:
+  the first connection after a sleep failed. Merged upstream after v1.19.36:
   MetaCubeX/mihomo#3722.
 - The selected node of `select` and `url-test` groups has no data race between
   the API and connections. Sent upstream: MetaCubeX/mihomo#3721. `fallback` still
@@ -122,12 +122,13 @@ the one of upstream. An option of this fork, not sent upstream.
   pick for that connection.
 - WebSocket and HTTPUpgrade over TLS with a Chrome fingerprint leave out ALPS:
   Chrome sends that extension only next to `h2`, and these offer `http/1.1`
-  alone. The JA4 of such a connection changes with it. Sent upstream:
-  MetaCubeX/mihomo#3724.
+  alone. The JA4 of such a connection changes with it. Merged upstream after
+  v1.19.36: MetaCubeX/mihomo#3724.
 - The `User-Agent` and `Sec-CH-UA` of XHTTP name a current Chrome, Edge or
   Firefox: the browsers release every two weeks since September 2026, and the
   old count was some ten versions behind by December. The `User-Agent` of Edge
-  has the space it lacked. Sent upstream: MetaCubeX/mihomo#3725.
+  has the space it lacked. Merged upstream after v1.19.36:
+  MetaCubeX/mihomo#3725.
 - A connection with a `client-fingerprint` sends full-size TLS records from
   the start, as browsers do, REALITY included. The small records Go begins a
   connection with gave it away. Not sent: upstream already has a private report
@@ -277,8 +278,9 @@ git tag vNEW-flint.1 compat && git push origin vNEW-flint.1
 ```
 
 A patch that upstream has taken is dropped in the rebase, and its lines here
-with it. When upstream moves to a utls with Firefox 158 and Chrome 155 of its
-own, the `replace` can go.
+with it; those marked "Merged upstream after" wait for the next release. When
+upstream moves to a utls with Firefox 158 and Chrome 155 of its own, the
+`replace` can go.
 
 ## Tests
 
