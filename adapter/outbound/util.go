@@ -15,13 +15,17 @@ import (
 
 // xudpGlobalID names the UDP flow of a client to the server, which keeps one
 // session per ID. The flows of one client socket through several tunnel
-// listeners are separate sessions, so their IDs include the listener.
+// listeners are separate sessions, so their IDs include the listener. The TProxy
+// listener keeps DNS apart from the other datagrams of a socket, so does the ID.
 func xudpGlobalID(metadata *C.Metadata) (id [8]byte) {
 	if !metadata.SourceValid() {
 		return
 	}
 	if metadata.Type == C.TUNNEL && metadata.RawSrcAddr != nil {
 		return utils.GlobalID(metadata.RawSrcAddr.String())
+	}
+	if metadata.Type == C.TPROXY && metadata.DstPort == 53 {
+		return utils.GlobalID(metadata.SourceAddress() + "#dns53")
 	}
 	return utils.GlobalID(metadata.SourceAddress())
 }
